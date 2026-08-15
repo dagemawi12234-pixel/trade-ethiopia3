@@ -1,0 +1,34 @@
+{
+  "name": "task-management-dashboard",
+  "version": "1.0.0",
+  "description": "A simple full-stack task management dashboard built for the Junior Web Developer assessment.",
+  "main": "index.js",
+
+
+
+  
+  "scripts": {
+    "frontend": "npm --prefix frontend run dev",
+    "backend": "npm --prefix backend run dev",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "concurrently \"npm run frontend\" \"npm run backend\""
+  },
+
+
+
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dagemawi12234-pixel/trade_ethiopia.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/dagemawi12234-pixel/trade_ethiopia/issues"
+  },
+  "homepage": "https://github.com/dagemawi12234-pixel/trade_ethiopia#readme",
+  "devDependencies": {
+    "concurrently": "^10.0.5"
+  }
+}
