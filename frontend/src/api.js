@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "https://trade-ethiopia.onrender.com[0m"
+  baseURL: import.meta.env.VITE_API_URL || "https://trade-ethiopia.onrender.com"
 });
 
 api.interceptors.request.use((config) => {
