@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import api from "./api";
+import AIAssistant from "./components/AIAssistant";
 
 const emptyTask = {
   title: "",
@@ -10,14 +11,48 @@ const emptyTask = {
 };
 
 function Auth({ onLogin }) {
-  const [mode, setMode] = useState("login");
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const params = new URLSearchParams(window.location.search);
+  const resetToken = params.get("resetToken");
+
+  const [mode, setMode] = useState(resetToken ? "reset" : "login");
+  const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "" });
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  function changeMode(nextMode) {
+    setMode(nextMode);
+    setError("");
+    setMessage("");
+    setForm({ name: "", email: "", password: "", confirmPassword: "" });
+    if (window.history?.replaceState) window.history.replaceState({}, "", "/");
+  }
 
   async function submit(e) {
     e.preventDefault();
     setError("");
+    setMessage("");
+
     try {
+      if (mode === "forgot") {
+        const { data } = await api.post("/auth/forgot-password", { email: form.email });
+        setMessage(data.message + (data.developmentResetUrl ? ` Development link: ${data.developmentResetUrl}` : ""));
+        return;
+      }
+
+      if (mode === "reset") {
+        if (form.password !== form.confirmPassword) {
+          setError("Passwords do not match.");
+          return;
+        }
+        const { data } = await api.post("/auth/reset-password", {
+          token: resetToken,
+          password: form.password
+        });
+        setMessage(data.message);
+        setTimeout(() => changeMode("login"), 900);
+        return;
+      }
+
       const { data } = await api.post(`/auth/${mode}`, form);
       localStorage.setItem("task_token", data.token);
       onLogin(data.user);
@@ -26,24 +61,80 @@ function Auth({ onLogin }) {
     }
   }
 
+  const title =
+    mode === "login" ? "Welcome back" :
+    mode === "register" ? "Create your account" :
+    mode === "forgot" ? "Forgot your password?" : "Set a new password";
+
+  const subtitle =
+    mode === "login" ? "Sign in to manage your tasks." :
+    mode === "register" ? "Start organizing your work today." :
+    mode === "forgot" ? "Enter your email and we'll send you a secure reset link." :
+    "Choose a new password for your TaskFlow account.";
+
   return (
     <main className="auth-page">
       <section className="auth-card">
         <div className="brand"><span>✓</span> TaskFlow</div>
-        <h1>{mode === "login" ? "Welcome back" : "Create your account"}</h1>
-        <p className="muted">{mode === "login" ? "Sign in to manage your tasks." : "Start organizing your work today."}</p>
+        <h1>{title}</h1>
+        <p className="muted">{subtitle}</p>
+
         <form onSubmit={submit}>
           {mode === "register" && (
-            <label>Name<input required value={form.name} onChange={e => setForm({...form, name: e.target.value})} /></label>
+            <label>Name<input required value={form.name} onChange={e => setForm({...form, name:e.target.value})} /></label>
           )}
-          <label>Email<input required type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} /></label>
-          <label>Password<input required minLength="6" type="password" value={form.password} onChange={e => setForm({...form, password: e.target.value})} /></label>
+
+          {mode !== "reset" && (
+            <label>Email<input required type="email" value={form.email} onChange={e => setForm({...form, email:e.target.value})} /></label>
+          )}
+
+          {(mode === "login" || mode === "register" || mode === "reset") && (
+            <label>Password
+              <input required minLength="6" type="password" value={form.password}
+                onChange={e => setForm({...form, password:e.target.value})} />
+            </label>
+          )}
+
+          {mode === "reset" && (
+            <label>Confirm password
+              <input required minLength="6" type="password" value={form.confirmPassword}
+                onChange={e => setForm({...form, confirmPassword:e.target.value})} />
+            </label>
+          )}
+
           {error && <div className="error">{error}</div>}
-          <button className="primary full">{mode === "login" ? "Login" : "Register"}</button>
+          {message && <div className="success-message">{message}</div>}
+
+          <button className="primary full">
+            {mode === "login" ? "Login" :
+             mode === "register" ? "Register" :
+             mode === "forgot" ? "Send reset link" : "Reset password"}
+          </button>
         </form>
-        <button className="link-btn" onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(""); }}>
-          {mode === "login" ? "Need an account? Register" : "Already have an account? Login"}
-        </button>
+
+        {mode === "login" && (
+          <button className="link-btn forgot-link" onClick={() => changeMode("forgot")}>
+            Forgot password?
+          </button>
+        )}
+
+        {mode === "forgot" && (
+          <button className="link-btn" onClick={() => changeMode("login")}>
+            ← Back to Login
+          </button>
+        )}
+
+        {mode === "reset" && (
+          <button className="link-btn" onClick={() => changeMode("login")}>
+            ← Back to Login
+          </button>
+        )}
+
+        {mode !== "forgot" && mode !== "reset" && (
+          <button className="link-btn" onClick={() => changeMode(mode === "login" ? "register" : "login")}>
+            {mode === "login" ? "Need an account? Register" : "Already have an account? Login"}
+          </button>
+        )}
       </section>
     </main>
   );
@@ -83,6 +174,7 @@ function Dashboard({ user, onLogout }) {
   const [filters, setFilters] = useState({ search: "", status: "All", priority: "All" });
   const [modal, setModal] = useState(null);
   const [toast, setToast] = useState("");
+  const [showAI, setShowAI] = useState(false);
 
   async function load() {
     try {
@@ -138,7 +230,10 @@ async function saveTask(form) {
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand"><span>✓</span> TaskFlow</div>
-        <nav><button className="active">▦ Dashboard</button></nav>
+        <nav>
+          <button className="active">▦ Dashboard</button>
+          <button className="ai-nav" onClick={() => setShowAI(true)}>✨ AI Assistant</button>
+        </nav>
         <div className="side-bottom">
           <div className="user-mini"><div className="avatar">{user.name[0]}</div><div><b>{user.name}</b><small>{user.email}</small></div></div>
           <button className="logout" onClick={onLogout}>↪ Logout</button>
@@ -188,6 +283,15 @@ async function saveTask(form) {
       </main>
 
       {modal && <TaskModal task={modal._id ? modal : null} onClose={() => setModal(null)} onSave={saveTask}/>}
+      {showAI && (
+        <AIAssistant
+          onClose={() => setShowAI(false)}
+          onUseTask={(task) => {
+            setShowAI(false);
+            setModal({ create: true, ...task });
+          }}
+        />
+      )}
       {toast && <button className="toast" onClick={() => setToast("")}>{toast}</button>}
     </div>
   );
