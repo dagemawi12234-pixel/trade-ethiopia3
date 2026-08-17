@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-<<<<<<< HEAD
+
     "start": "node src/server.js",
-=======
+
    "start": "node src/server.js",
->>>>>>> c8f16f28487e04b67eee3d09c86ce9018ba06f31
+
   "dev": "node --watch src/server.js"
    
   },
