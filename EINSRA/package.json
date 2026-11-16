@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
  "scripts": {
+"start": "node src/server.js",
   "dev": "concurrently \"node src/server.js\" \"npm run dev --prefix frontend\"",
   "test": "echo \"Error: no test specified\" && exit 1"
 },
