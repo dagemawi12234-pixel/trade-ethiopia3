@@ -48,7 +48,7 @@ const [applicationsError, setApplicationsError] = useState('')
 }, [])
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/jobs')
+    telegramFetch('/jobs')
       .then((response) => {
         if (!response.ok) throw new Error('Unable to load jobs')
         return response.json()
@@ -376,3 +376,4 @@ const visibleJobs =
 }
 
 export default App
+
