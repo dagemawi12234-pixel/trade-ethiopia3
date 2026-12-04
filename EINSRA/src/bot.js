@@ -16,6 +16,9 @@ if (!superAdminId) {
 }
 
 const bot = new TelegramBot(token, { polling: true });
+bot.on("polling_error", (error) => {
+  console.error("TELEGRAM POLLING ERROR:", error.message);
+});
 const pendingEmployerRegistration = new Map();
 
 console.log("EINSRA Telegram Bot is running...");
