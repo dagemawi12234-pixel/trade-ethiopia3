@@ -1,10 +1,9 @@
-
 const express = require("express");
 const pool = require("../config/db");
 
 const router = express.Router();
 
-// GET all published jobs
+// GET all published and non-expired jobs
 router.get("/", async (req, res) => {
   try {
     const result = await pool.query(`
@@ -17,12 +16,21 @@ router.get("/", async (req, res) => {
         jobs.work_type,
         jobs.salary_optional,
         jobs.deadline,
+        jobs.required_experience,
+        jobs.education,
+        jobs.qualifications,
+        jobs.gender_needed,
+        jobs.vacancies,
+        jobs.salary_type,
+        jobs.skills,
+        jobs.work_address,
         jobs.created_at,
         companies.name AS company_name
       FROM jobs
       JOIN companies ON jobs.company_id = companies.id
       WHERE jobs.status = 'published'
         AND companies.verification_status = 'verified'
+        AND (jobs.deadline IS NULL OR jobs.deadline >= CURRENT_DATE)
       ORDER BY jobs.created_at DESC
     `);
 
@@ -41,7 +49,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-// GET one published job by ID
+// GET one published and non-expired job by ID
 router.get("/:id", async (req, res) => {
   try {
     const { id } = req.params;
@@ -61,14 +69,15 @@ router.get("/:id", async (req, res) => {
        JOIN companies ON jobs.company_id = companies.id
        WHERE jobs.id = $1
          AND jobs.status = 'published'
-         AND companies.verification_status = 'verified'`,
+         AND companies.verification_status = 'verified'
+         AND (jobs.deadline IS NULL OR jobs.deadline >= CURRENT_DATE)`,
       [id]
     );
 
     if (result.rows.length === 0) {
       return res.status(404).json({
         status: "error",
-        message: "Job not found",
+        message: "Job not found or expired",
       });
     }
 

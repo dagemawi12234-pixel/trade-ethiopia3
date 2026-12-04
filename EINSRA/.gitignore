@@ -8,3 +8,11 @@ frontend/dist/
 .DS_Store
 
 *.bak
+
+# Local backups and recovery copies
+backups/
+frontend/src/*.before-*.tsx
+src/routes/*.backup*.js
+src/routes/*.updated.js
+src/routes/*.recovery.js
+src/routes/*recovery*.js

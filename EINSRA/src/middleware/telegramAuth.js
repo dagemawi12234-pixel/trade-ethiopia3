@@ -56,7 +56,7 @@ async function telegramAuth(req, res, next) {
     if (
       !Number.isFinite(authDate) ||
       authDate > currentTime + 30 ||
-      currentTime - authDate > 300
+      currentTime - authDate > 3600
     ) {
       return res.status(401).json({
         status: "error",
