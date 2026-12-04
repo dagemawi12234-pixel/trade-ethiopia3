@@ -58,6 +58,7 @@ async function setUserCommands(chatId, role) {
 }
 
 bot.onText(/\/start/, async (msg) => {
+  console.log("Received /start from:", msg.from.id); 
   const chatId = msg.chat.id;
   const telegramId = String(msg.from.id);
 
