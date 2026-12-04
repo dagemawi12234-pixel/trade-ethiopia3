@@ -22,6 +22,13 @@ bot.on("polling_error", (error) => {
 const pendingEmployerRegistration = new Map();
 
 console.log("EINSRA Telegram Bot is running...");
+bot.getMe()
+  .then((me) => {
+    console.log("CONNECTED TELEGRAM BOT:", `@${me.username}`);
+  })
+  .catch((error) => {
+    console.error("TELEGRAM BOT IDENTITY ERROR:", error.message);
+  });
 
 async function setUserCommands(chatId, role) {
   const commands = {
