@@ -1,4 +1,4 @@
-﻿
+
 require("dotenv").config({ override: true });
 
 const TelegramBot = require("node-telegram-bot-api");
@@ -91,7 +91,7 @@ await setUserCommands(chatId, "admin");
   {
     reply_markup: {
       inline_keyboard: [
-        [{ text: "ðŸš€ Open EINSRA", web_app: { url: process.env.MINI_APP_URL } }]
+        [{ text: "🚀 Open EINSRA", web_app: { url: process.env.MINI_APP_URL } }]
       ]
     }
   }
@@ -102,11 +102,11 @@ await setUserCommands(chatId, "admin");
     }
   }
 
-  bot.sendMessage(chatId, "Welcome to EINSRA! ðŸ‘‹\n\nPlease select your role:", {
+  bot.sendMessage(chatId, "Welcome to EINSRA! 👋\n\nPlease select your role:", {
     reply_markup: {
       inline_keyboard: [
-        [{ text: "ðŸ‘¤ Job Seeker", callback_data: "role_seeker" }],
-        [{ text: "ðŸ¢ Employer", callback_data: "role_employer" }]
+        [{ text: "👤 Job Seeker", callback_data: "role_seeker" }],
+        [{ text: "🏢 Employer", callback_data: "role_employer" }]
       ]
     }
   });
@@ -225,7 +225,7 @@ if (user.role === "employer") {
       {
         reply_markup: {
           inline_keyboard: [
-            [{ text: "ðŸš€ Open EINSRA", web_app: { url: process.env.MINI_APP_URL } }]
+            [{ text: "🚀 Open EINSRA", web_app: { url: process.env.MINI_APP_URL } }]
           ]
         }
       }
@@ -333,4 +333,5 @@ bot.on("message", async (msg) => {
 bot.on("polling_error", (error) => {
   console.error("Telegram polling error:", error.message);
 });
+
 
