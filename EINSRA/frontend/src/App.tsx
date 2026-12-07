@@ -128,6 +128,7 @@ const [selectedApplicant, setSelectedApplicant] = useState<any | null>(null)
 const [employerApplicationUpdating, setEmployerApplicationUpdating] = useState<number | null>(null)
 const [applicationsLoading, setApplicationsLoading] = useState(false)
 const [applicationsError, setApplicationsError] = useState('')
+const [authReady, setAuthReady] = useState(false)
 const [profile, setProfile] = useState<Profile | null>(null)
 const [profileLoading, setProfileLoading] = useState(false)
 const [profileError, setProfileError] = useState('')
@@ -312,22 +313,56 @@ useEffect(() => {
   useEffect(() => {
   const webApp = window.Telegram?.WebApp
 
-  if (!webApp) return
+  if (!webApp) {
+    setProfileError("Please open EINSRA inside Telegram.")
+    return
+  }
 
   webApp.ready()
   webApp.expand()
+
+  let cancelled = false
+
+  const registerTelegramUser = async () => {
+    try {
+      const response = await telegramFetch('/auth/telegram', {
+        method: 'POST',
+      })
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Telegram registration failed')
+      }
+
+      if (!cancelled) setAuthReady(true)
+    } catch (error) {
+      if (!cancelled) {
+        setProfileError(
+          error instanceof Error ? error.message : 'Telegram registration failed'
+        )
+      }
+    }
+  }
+
+  registerTelegramUser()
+
+  return () => {
+    cancelled = true
+  }
 }, [])
 
   useEffect(() => {
-    telegramFetch('/jobs')
-      .then((response) => {
-        if (!response.ok) throw new Error('Unable to load jobs')
-        return response.json()
-      })
-      .then((data) => setJobs(data.jobs || []))
-      .catch(() => setError('Could not connect to the job server.'))
-      .finally(() => setLoading(false))
-  }, [])
+  if (!authReady) return
+
+  telegramFetch('/jobs')
+    .then((response) => {
+      if (!response.ok) throw new Error('Unable to load jobs')
+      return response.json()
+    })
+    .then((data) => setJobs(data.jobs || []))
+    .catch(() => setError('Could not connect to the job server.'))
+    .finally(() => setLoading(false))
+}, [authReady])
 
 useEffect(() => {
   const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param
@@ -406,11 +441,13 @@ useEffect(() => {
 }, [activeTab])
 
 useEffect(() => {
-if (
-  activeTab !== 'Profile' &&
-  activeTab !== 'Dashboard' &&
-  profile !== null
-) return
+  if (!authReady) return
+
+  if (
+    activeTab !== 'Profile' &&
+    activeTab !== 'Dashboard' &&
+    profile !== null
+  ) return
 
   let cancelled = false
 
@@ -427,35 +464,32 @@ if (
         throw new Error(data.message || 'Unable to load profile')
       }
 
- if (!cancelled) {
-  setProfile(data.profile)
-if (activeTab === 'Profile') {
-  // Keep the Profile page open for every user role.
-} else if (data.profile.role === 'admin') {
-  setActiveTab('Admin Dashboard')
-} else if (data.profile.role === 'employer') {
-  setActiveTab('Dashboard')
-}
+      if (!cancelled) {
+        setProfile(data.profile)
 
-  setProfileForm({
-    name: data.profile.name || '',
-    contact: data.profile.contact || '',
-    skills: data.profile.skills || '',
-    location: data.profile.location || '',
-  })
-}
+        if (activeTab === 'Profile') {
+          // Keep the Profile page open for every user role.
+        } else if (data.profile.role === 'admin') {
+          setActiveTab('Admin Dashboard')
+        } else if (data.profile.role === 'employer') {
+          setActiveTab('Dashboard')
+        }
+
+        setProfileForm({
+          name: data.profile.name || '',
+          contact: data.profile.contact || '',
+          skills: data.profile.skills || '',
+          location: data.profile.location || '',
+        })
+      }
     } catch (error) {
       if (!cancelled) {
         setProfileError(
-          error instanceof Error
-            ? error.message
-            : 'Unable to load profile'
+          error instanceof Error ? error.message : 'Unable to load profile'
         )
       }
     } finally {
-      if (!cancelled) {
-        setProfileLoading(false)
-      }
+      if (!cancelled) setProfileLoading(false)
     }
   }
 
@@ -464,7 +498,7 @@ if (activeTab === 'Profile') {
   return () => {
     cancelled = true
   }
-}, [activeTab])
+}, [activeTab, authReady])
 
   const filteredJobs = useMemo(() => {
     const keyword = search.toLowerCase().trim()
@@ -2065,108 +2099,6 @@ const publishAdminJob = async (jobId: string) => {
           }}>
                     Apply Now
         </button>
-      )}
-
-      {showApplicationForm && (
-        <form onSubmit={handleApplicationSubmit}>
-          <h3>Application Form</h3>
-
-          <label>Full Name *</label>
-          <input
-            required
-            value={applicationForm.applicant_name}
-            onChange={(event) =>
-              setApplicationForm({
-                ...applicationForm,
-                applicant_name: event.target.value,
-              })
-            }
-          />
-
-          <label>Phone Number *</label>
-          <input
-            required
-            type="tel"
-            value={applicationForm.applicant_contact}
-            onChange={(event) =>
-              setApplicationForm({
-                ...applicationForm,
-                applicant_contact: event.target.value,
-              })
-            }
-          />
-
-          <label>Work Experience *</label>
-          <textarea
-            required
-            value={applicationForm.experience}
-            onChange={(event) =>
-              setApplicationForm({
-                ...applicationForm,
-                experience: event.target.value,
-              })
-            }
-          />
-
-          <label>Telegram Username</label>
-          <input
-            value={applicationForm.telegram_username}
-            onChange={(event) =>
-              setApplicationForm({
-                ...applicationForm,
-                telegram_username: event.target.value,
-              })
-            }
-            placeholder="@username"
-          />
-
-          <label>Portfolio Link (Optional)</label>
-          <input
-            type="url"
-            value={applicationForm.portfolio_url}
-            onChange={(event) =>
-              setApplicationForm({
-                ...applicationForm,
-                portfolio_url: event.target.value,
-              })
-            }
-            placeholder="https://..."
-          />
-
-          <label>Additional Information (Optional)</label>
-          <textarea
-            value={applicationForm.additional_info}
-            onChange={(event) =>
-              setApplicationForm({
-                ...applicationForm,
-                additional_info: event.target.value,
-              })
-            }
-          />
-
-          <label>Cover Letter *</label>
-          <textarea
-            required
-            value={applicationForm.cover_letter}
-            onChange={(event) =>
-              setApplicationForm({
-                ...applicationForm,
-                cover_letter: event.target.value,
-              })
-            }
-          />
-
-          <button type="submit" disabled={applicationSubmitting}>
-            {applicationSubmitting ? 'Submitting...' : 'Submit Application'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowApplicationForm(false)}
-          >
-            Cancel
-          </button>
-        </form>
       )}
     </div>
   </div>
