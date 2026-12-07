@@ -5,6 +5,12 @@ async function telegramAuth(req, res, next) {
   try {
     const initData = req.headers["x-telegram-init-data"];
     const botToken = process.env.TELEGRAM_BOT_TOKEN;
+console.log("[TelegramAuth] Request received:", {
+  path: req.originalUrl,
+  hasInitData: Boolean(initData),
+  initDataLength: typeof initData === "string" ? initData.length : 0,
+  hasBotToken: Boolean(botToken),
+});
 
     if (!initData || !botToken) {
       return res.status(401).json({
