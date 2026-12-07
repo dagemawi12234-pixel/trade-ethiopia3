@@ -311,45 +311,58 @@ useEffect(() => {
 }, [activeTab])
 
   useEffect(() => {
-  const webApp = window.Telegram?.WebApp
+    const webApp = window.Telegram?.WebApp
 
-  if (!webApp) {
-    setProfileError("Please open EINSRA inside Telegram.")
-    return
-  }
+    if (!webApp) {
+      setProfileError("Please open EINSRA inside Telegram.")
+      return
+    }
 
-  webApp.ready()
-  webApp.expand()
+    webApp.ready()
+    webApp.expand()
 
-  let cancelled = false
+    let cancelled = false
 
-  const registerTelegramUser = async () => {
-    try {
-      const response = await telegramFetch('/auth/telegram', {
-        method: 'POST',
-      })
-      const data = await response.json()
+    const authenticateTelegramUser = async () => {
+      try {
+        const response = await telegramFetch('/auth/telegram', {
+          method: 'POST',
+        })
+        const data = await response.json()
 
-      if (!response.ok) {
-        throw new Error(data.message || 'Telegram registration failed')
-      }
+        if (!response.ok) {
+          throw new Error(data.message || 'Telegram authentication failed')
+        }
 
-      if (!cancelled) setAuthReady(true)
-    } catch (error) {
-      if (!cancelled) {
-        setProfileError(
-          error instanceof Error ? error.message : 'Telegram registration failed'
-        )
+        if (cancelled) return
+
+        if (data.registered === false) {
+          const startParam = webApp.initDataUnsafe?.start_param || ''
+          const match = startParam.match(/^job_(\d+)$/)
+          const botUrl = match
+            ? `https://t.me/einsra_bot?start=job_${match[1]}`
+            : 'https://t.me/einsra_bot'
+
+          webApp.openTelegramLink(botUrl)
+          return
+        }
+
+        setAuthReady(true)
+      } catch (error) {
+        if (!cancelled) {
+          setProfileError(
+            error instanceof Error ? error.message : 'Telegram authentication failed'
+          )
+        }
       }
     }
-  }
 
-  registerTelegramUser()
+    authenticateTelegramUser()
 
-  return () => {
-    cancelled = true
-  }
-}, [])
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
   if (!authReady) return

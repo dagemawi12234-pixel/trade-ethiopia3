@@ -68,50 +68,112 @@ async function setUserCommands(chatId, role) {
 }
 
 bot.onText(/\/start/, async (msg) => {
-  console.log("Received /start from:", msg.from.id); 
+  console.log("Received /start from:", msg.from.id);
+
   const chatId = msg.chat.id;
   const telegramId = String(msg.from.id);
+  const payload = (msg.text || "").trim().split(/\s+/)[1] || "";
 
   if (telegramId === superAdminId) {
     try {
       await pool.query(
-     `INSERT INTO users (telegram_id, role, name)
- VALUES ($1, 'admin', $2)
- ON CONFLICT (telegram_id)
- DO UPDATE SET
-   name = EXCLUDED.name,
-   updated_at = NOW()`,
+        `INSERT INTO users (telegram_id, role, name)
+         VALUES ($1, 'admin', $2)
+         ON CONFLICT (telegram_id)
+         DO UPDATE SET name = EXCLUDED.name, updated_at = NOW()`,
         [telegramId, `${msg.from.first_name || "EINSRA"} ${msg.from.last_name || ""}`.trim()]
       );
-await setUserCommands(chatId, "admin");
 
-   return bot.sendMessage(
-  chatId,
-  "Welcome to EINSRA Developer Admin.\n\nYour admin account is ready.",
-  {
-    reply_markup: {
-      inline_keyboard: [
-        [{ text: "🚀 Open EINSRA", web_app: { url: process.env.MINI_APP_URL } }]
-      ]
-    }
-  }
-);
+      await setUserCommands(chatId, "admin");
+
+      return bot.sendMessage(chatId, "Welcome to EINSRA Developer Admin.\n\nYour admin account is ready.", {
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: "Open EINSRA", web_app: { url: process.env.MINI_APP_URL } }]
+          ]
+        }
+      });
     } catch (error) {
       console.error("Admin registration error:", error.message);
       return bot.sendMessage(chatId, "Admin account setup failed. Please try again.");
     }
   }
 
-  bot.sendMessage(chatId, "Welcome to EINSRA! 👋\n\nPlease select your role:", {
+  const jobMatch = payload.match(/^job_(\d+)$/);
+
+  if (jobMatch) {
+    try {
+      const jobId = jobMatch[1];
+
+      const jobResult = await pool.query(
+        "SELECT id FROM jobs WHERE id = $1 LIMIT 1",
+        [jobId]
+      );
+
+      if (jobResult.rows.length === 0) {
+        return bot.sendMessage(chatId, "This job could not be found. Please return to the EINSRA channel.");
+      }
+
+      let result = await pool.query(
+        "SELECT id, role, status FROM users WHERE telegram_id = $1 LIMIT 1",
+        [telegramId]
+      );
+
+      let user = result.rows[0];
+
+      if (!user) {
+        const fullName = `${msg.from.first_name || "User"} ${msg.from.last_name || ""}`.trim();
+
+        result = await pool.query(
+          `INSERT INTO users (telegram_id, telegram_username, role, name)
+           VALUES ($1, $2, 'seeker', $3)
+           ON CONFLICT (telegram_id) DO NOTHING
+           RETURNING id, role, status`,
+          [telegramId, msg.from.username || null, fullName]
+        );
+
+        user = result.rows[0];
+
+        if (!user) {
+          result = await pool.query(
+            "SELECT id, role, status FROM users WHERE telegram_id = $1 LIMIT 1",
+            [telegramId]
+          );
+          user = result.rows[0];
+        }
+      }
+
+      if (!user || user.status !== "active") {
+        return bot.sendMessage(chatId, "Your account is not active. Please contact EINSRA support.");
+      }
+
+      await setUserCommands(chatId, user.role);
+
+      return bot.sendMessage(chatId, "Your EINSRA account is ready!\n\nTap below to view the job details.", {
+        reply_markup: {
+          inline_keyboard: [
+            [{
+              text: "Open App",
+              url: "https://t.me/einsra_bot?startapp=job_" + jobId
+            }]
+          ]
+        }
+      });
+    } catch (error) {
+      console.error("Channel job registration error:", error.message);
+      return bot.sendMessage(chatId, "Registration failed. Please try again.");
+    }
+  }
+
+  return bot.sendMessage(chatId, "Welcome to EINSRA! 👋\n\nPlease select your role:", {
     reply_markup: {
       inline_keyboard: [
         [{ text: "👤 Job Seeker", callback_data: "role_seeker" }],
-        [{ text: "🏢 Employer", callback_data: "role_employer" }]
+        [{ text: "🧑 Employer", callback_data: "role_employer" }]
       ]
     }
   });
 });
-
 
 bot.onText(/\/app(?:@\w+)?$/, async (msg) => {
   const chatId = msg.chat.id;
