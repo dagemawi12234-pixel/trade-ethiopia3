@@ -120,9 +120,13 @@ async function finalizeSeekerRegistration(chatId, telegramId, registration) {
       {
         reply_markup: {
           remove_keyboard: true,
-          inline_keyboard: [
-            [{ text: "?? Open EINSRA", web_app: { url: appUrl } }]
-          ]
+         inline_keyboard: [
+  [
+    registration.jobId
+      ? { text: "🚀 Open EINSRA", url: appUrl }
+      : { text: "🚀 Open EINSRA", web_app: { url: appUrl } }
+  ]
+]
         }
       }
     );
