@@ -670,7 +670,7 @@ router.post("/jobs/:id/publish", async (req, res) => {
       });
     }
 
-    const detailsUrl = `https://t.me/einsra_bot?startapp=job_${job.id}`;
+    const detailsUrl = `https://t.me/einsra_bot?start=job_${job.id}`;
 
     await client.query("COMMIT");
 
