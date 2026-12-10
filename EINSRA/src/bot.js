@@ -397,6 +397,12 @@ bot.onText(/\/start/, async (msg) => {
         data: {}
       });
 
+console.log("[Job Registration Started]", {
+  telegramId,
+  jobId,
+  hasSeekerState: pendingSeekerRegistration.has(telegramId)
+});
+
       return bot.sendMessage(
         chatId,
         "Welcome to EINSRA Job Seeker Registration!\n\nLet's complete your registration before opening this job.\n\nPlease enter your full name:"
@@ -594,6 +600,11 @@ bot.on("message", async (msg) => {
 
   if (msg.text && msg.text.startsWith("/")) return;
 
+console.log("[Seeker Message Debug]", {
+  telegramId,
+  hasSeekerState: Boolean(seekerRegistration),
+  step: seekerRegistration?.step
+});
   const seekerRegistration = pendingSeekerRegistration.get(telegramId);
   if (seekerRegistration) {
     return handleSeekerRegistrationMessage(msg, seekerRegistration);
