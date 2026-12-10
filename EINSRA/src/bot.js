@@ -600,12 +600,14 @@ bot.on("message", async (msg) => {
 
   if (msg.text && msg.text.startsWith("/")) return;
 
+const seekerRegistration = pendingSeekerRegistration.get(telegramId);
+
 console.log("[Seeker Message Debug]", {
   telegramId,
   hasSeekerState: Boolean(seekerRegistration),
   step: seekerRegistration?.step
 });
-  const seekerRegistration = pendingSeekerRegistration.get(telegramId);
+
   if (seekerRegistration) {
     return handleSeekerRegistrationMessage(msg, seekerRegistration);
   }
