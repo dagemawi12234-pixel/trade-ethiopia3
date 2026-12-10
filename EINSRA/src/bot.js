@@ -447,6 +447,12 @@ bot.on("callback_query", async (query) => {
     }
 
     const seekerState = pendingSeekerRegistration.get(telegramId);
+console.log("[Portfolio Debug]", {
+  telegramId,
+  callbackData: query.data,
+  hasSeekerState: Boolean(seekerState),
+  step: seekerState?.step
+});
     if (seekerState && query.data === "seeker_skip_cv") {
       seekerState.step = "portfolio";
       await bot.answerCallbackQuery(query.id);
