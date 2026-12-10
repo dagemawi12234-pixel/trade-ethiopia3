@@ -120,16 +120,17 @@ async function finalizeSeekerRegistration(chatId, telegramId, registration) {
       {
         reply_markup: {
           remove_keyboard: true,
-         inline_keyboard: [
-  [
-    registration.jobId
-      ? { text: "🚀 Open EINSRA", url: appUrl }
-      : { text: "🚀 Open EINSRA", web_app: { url: appUrl } }
-  ]
-]
+          inline_keyboard: [
+            [
+              registration.jobId
+                ? { text: "Open EINSRA", url: appUrl }
+                : { text: "Open EINSRA", web_app: { url: appUrl } }
+            ]
+          ]
         }
       }
     );
+ 
   } catch (error) {
     console.error("Finalize seeker registration error:", error);
     return bot.sendMessage(
@@ -680,6 +681,7 @@ console.log("[Seeker Message Debug]", {
         chatId,
         `Company registration submitted successfully!\n\nCompany: ${result.rows[0].name}\nStatus: ${result.rows[0].verification_status}\n\nYour company is waiting for Admin verification.`,
         {
+        
           reply_markup: {
             inline_keyboard: [
               [{ text: "Open EINSRA", web_app: { url: process.env.MINI_APP_URL } }]
@@ -798,12 +800,16 @@ async function finalizeSeekerRegistration(chatId, telegramId, registration) {
       chatId,
       "Your Job Seeker registration is complete! You can now open EINSRA.",
       {
-        reply_markup: {
-          remove_keyboard: true,
-          inline_keyboard: [
-            [{ text: "?? Open EINSRA", web_app: { url: appUrl } }]
-          ]
-        }
+ reply_markup: {
+  remove_keyboard: true,
+  inline_keyboard: [
+    [
+      registration.jobId
+        ? { text: "Open EINSRA", url: appUrl }
+        : { text: "Open EINSRA", web_app: { url: appUrl } }
+    ]
+  ]
+}
       }
     );
   } catch (error) {
