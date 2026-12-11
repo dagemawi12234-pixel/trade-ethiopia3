@@ -142,13 +142,13 @@ async function editJobChannelMessage(messageId, job) {
   }
 
   const message = [
-    "?? NEW JOB OPPORTUNITY",
+    "📢 NEW JOB OPPORTUNITY",
     "",
-    `?? Position: ${job.title}`,
-    `?? Company: ${job.company_name}`,
-    `?? Location: ${job.location || "Not specified"}`,
-    `?? Work Type: ${job.work_type || "Not specified"}`,
-    `?? Deadline: ${job.deadline || "Not specified"}`,
+    `💼 Position: ${job.title}`,
+    `🏢 Company: ${job.company_name}`,
+    `📍 Location: ${job.location || "Not specified"}`,
+    `🕒 Work Type: ${job.work_type || "Not specified"}`,
+    `📅 Deadline: ${job.deadline || "Not specified"}`,
     "",
     "Find full job details and apply through EINSRA."
   ].join("\n");
