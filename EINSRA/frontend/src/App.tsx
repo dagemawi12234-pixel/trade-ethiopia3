@@ -1295,7 +1295,7 @@ const publishAdminJob = async (jobId: string) => {
     className="admin-page-back"
     onClick={() => setAdminSection('Overview')}
   >
-    â† Back to Overview
+    <ArrowLeft size={16} />
   </button>
     <div className="section-heading">
       <div>
@@ -1404,7 +1404,7 @@ const publishAdminJob = async (jobId: string) => {
     className="admin-page-back"
     onClick={() => setAdminSection('Overview')}
   >
-    â† Back to Overview
+    Ã¢â€ Â Back to Overview
   </button>
     <div className="section-heading">
       <div>
@@ -2048,7 +2048,7 @@ const publishAdminJob = async (jobId: string) => {
         onClick={() => setSelectedJob(null)}
         aria-label="Close job details"
       >
-        âœ•
+        Ã¢Å“â€¢
       </button>
 
       <h2>{selectedJob.title}</h2>
@@ -2134,7 +2134,7 @@ const publishAdminJob = async (jobId: string) => {
       onClick={() => setShowApplicationForm(false)}
       style={{ marginBottom: '20px' }}
     >
-      â† Back to Job Details
+      Ã¢â€ Â Back to Job Details
     </button>
 
     <h2>Apply for {selectedJob.title}</h2>
