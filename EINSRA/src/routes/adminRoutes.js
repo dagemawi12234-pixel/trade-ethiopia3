@@ -1,8 +1,8 @@
-const express = require("express");
+﻿const express = require("express");
 const pool = require("../config/db");
 const telegramAuth = require("../middleware/telegramAuth");
 const requireRole = require("../middleware/requireRole");
-const { publishJobToChannel } = require("../utils/telegramBot");
+const { publishJobToChannel, editJobChannelMessage } = require("../utils/telegramBot");
 
 const router = express.Router();
 
@@ -494,8 +494,10 @@ work_address,
   }
 });
 
-// UPDATE an existing draft job
+// UPDATE an existing draft or published job
 router.patch("/jobs/:id", async (req, res) => {
+  const client = await pool.connect();
+
   try {
     const { id } = req.params;
     const {
@@ -511,6 +513,7 @@ router.patch("/jobs/:id", async (req, res) => {
       education,
       qualifications,
       gender_needed,
+      vacancies,
       salary_type,
       skills,
       work_address,
@@ -537,20 +540,62 @@ router.patch("/jobs/:id", async (req, res) => {
       });
     }
 
-    const company = await pool.query(
+    await client.query("BEGIN");
+
+    const currentResult = await client.query(
+      `SELECT jobs.*, companies.name AS company_name,
+              companies.verification_status
+       FROM jobs
+       JOIN companies ON companies.id = jobs.company_id
+       WHERE jobs.id = $1
+       FOR UPDATE OF jobs`,
+      [id]
+    );
+
+    if (currentResult.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({
+        status: "error",
+        message: "Job not found",
+      });
+    }
+
+    const currentJob = currentResult.rows[0];
+
+    if (!["draft", "published"].includes(currentJob.status)) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({
+        status: "error",
+        message: "Only draft or published jobs can be edited",
+      });
+    }
+
+    const company = await client.query(
       `SELECT id FROM companies
        WHERE id = $1 AND verification_status = 'verified'`,
       [company_id]
     );
 
     if (company.rows.length === 0) {
+      await client.query("ROLLBACK");
       return res.status(400).json({
         status: "error",
         message: "Only verified companies can receive jobs",
       });
     }
 
-    const result = await pool.query(
+    if (
+      currentJob.status === "published" &&
+      !currentJob.telegram_message_id
+    ) {
+      await client.query("ROLLBACK");
+      return res.status(409).json({
+        status: "error",
+        message: "Published job has no Telegram message ID",
+      });
+    }
+
+    const result = await client.query(
       `UPDATE jobs SET
         company_id = $1,
         title = $2,
@@ -569,53 +614,76 @@ router.patch("/jobs/:id", async (req, res) => {
         skills = $15,
         work_address = $16,
         updated_at = NOW()
-       WHERE id = $17 AND status = 'draft'
+       WHERE id = $17 AND status IN ('draft', 'published')
        RETURNING *`,
       [
-
-  company_id,
-  title.trim(),
-  description.trim(),
-  category?.trim() || null,
-  location?.trim() || null,
-  work_type?.trim() || null,
-  salary_optional?.trim() || null,
-  deadline || null,
-  required_experience?.trim() || null,
-  education?.trim() || null,
-  qualifications?.trim() || null,
- gender_needed?.trim() || null,
-vacancies === undefined || vacancies === null || vacancies === ""
-  ? null
-  : Number(vacancies),
-salary_type?.trim() || null,
-skills?.trim() || null,
-work_address?.trim() || null,
-id,
-]
+        company_id,
+        title.trim(),
+        description.trim(),
+        category?.trim() || null,
+        location?.trim() || null,
+        work_type?.trim() || null,
+        salary_optional?.trim() || null,
+        deadline || null,
+        required_experience?.trim() || null,
+        education?.trim() || null,
+        qualifications?.trim() || null,
+        gender_needed?.trim() || null,
+        vacancies === undefined || vacancies === null || vacancies === ""
+          ? null
+          : Number(vacancies),
+        salary_type?.trim() || null,
+        skills?.trim() || null,
+        work_address?.trim() || null,
+        id,
+      ]
     );
 
     if (result.rows.length === 0) {
+      await client.query("ROLLBACK");
       return res.status(404).json({
         status: "error",
-        message: "Draft job not found",
+        message: "Job not found",
       });
     }
 
+    const updatedJobResult = await client.query(
+      `SELECT jobs.*, companies.name AS company_name
+       FROM jobs
+       JOIN companies ON companies.id = jobs.company_id
+       WHERE jobs.id = $1`,
+      [id]
+    );
+
+    const updatedJob = updatedJobResult.rows[0];
+
+    if (currentJob.status === "published") {
+      await editJobChannelMessage(
+        currentJob.telegram_message_id,
+        updatedJob
+      );
+    }
+
+    await client.query("COMMIT");
+
     return res.json({
       status: "success",
-      message: "Draft job updated successfully",
-      job: result.rows[0],
+      message: currentJob.status === "published"
+        ? "Published job and Telegram channel post updated successfully"
+        : "Draft job updated successfully",
+      job: updatedJob,
     });
   } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
     console.error("Admin update job error:", error.message);
     return res.status(500).json({
       status: "error",
-      message: "Unable to update draft job",
+      message: "Unable to update job",
     });
+  } finally {
+    client.release();
   }
 });
-
 // POST /jobs/:id/publish - Publish a job to the Telegram channel
 router.post("/jobs/:id/publish", async (req, res) => {
   const client = await pool.connect();
@@ -718,3 +786,5 @@ router.post("/jobs/:id/publish", async (req, res) => {
 
 
 module.exports = router;
+
+

@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useMemo, useState } from 'react'
 import {
   Search,
@@ -1198,7 +1198,7 @@ const publishAdminJob = async (jobId: string) => {
     className="admin-page-back"
     onClick={() => setAdminSection('Overview')}
   >
-    ← Back to Overview
+    â† Back to Overview
   </button>
     <div className="section-heading">
       <div>
@@ -1294,7 +1294,7 @@ const publishAdminJob = async (jobId: string) => {
     className="admin-page-back"
     onClick={() => setAdminSection('Overview')}
   >
-    ← Back to Overview
+    â† Back to Overview
   </button>
     <div className="section-heading">
       <div>
@@ -1403,7 +1403,7 @@ const publishAdminJob = async (jobId: string) => {
     className="admin-page-back"
     onClick={() => setAdminSection('Overview')}
   >
-    ← Back to Overview
+    â† Back to Overview
   </button>
     <div className="section-heading">
       <div>
@@ -1690,50 +1690,48 @@ const publishAdminJob = async (jobId: string) => {
         </div>
 
         <div className="job-card-footer">
-          {(job as Job & { status?: string }).status === 'draft' && (
-            <>
-              <button
-                type="button"
-                className="details-button"
-                onClick={() => {
-                  setEditingAdminJob(job.id)
-                  setAdminJobForm({
-                    company_id:
-                      String(adminCompanies.find(
-                        (company) => company.name === job.company_name
-                      )?.id || ''),
-                    title: job.title || '',
-                    description: job.description || '',
-                    category: job.category || '',
-                    location: job.location || '',
-                    work_type: job.work_type || '',
-                    salary_optional: job.salary_optional || '',
-                    deadline: job.deadline
-                      ? String(job.deadline).slice(0, 10)
-                      : '',
-                    required_experience: job.required_experience || '',
-                    education: job.education || '',
-                    qualifications: job.qualifications || '',
-                    gender_needed: job.gender_needed || '',
-                    vacancies: job.vacancies ? String(job.vacancies) : '',
-                    salary_type: job.salary_type || '',
-                    skills: job.skills || '',
-                    work_address: job.work_address || '',
-                  })
-                }}
-              >
-                Edit Draft
-              </button>
+          <button
+            type="button"
+            className="details-button"
+            onClick={() => {
+              setEditingAdminJob(job.id)
+              setAdminJobForm({
+                company_id:
+                  String(adminCompanies.find(
+                    (company) => company.name === job.company_name
+                  )?.id || ''),
+                title: job.title || '',
+                description: job.description || '',
+                category: job.category || '',
+                location: job.location || '',
+                work_type: job.work_type || '',
+                salary_optional: job.salary_optional || '',
+                deadline: job.deadline
+                  ? String(job.deadline).slice(0, 10)
+                  : '',
+                required_experience: job.required_experience || '',
+                education: job.education || '',
+                qualifications: job.qualifications || '',
+                gender_needed: job.gender_needed || '',
+                vacancies: job.vacancies ? String(job.vacancies) : '',
+                salary_type: job.salary_type || '',
+                skills: job.skills || '',
+                work_address: job.work_address || '',
+              })
+            }}
+          >
+            Edit Job
+          </button>
 
-              <button
-                type="button"
-                className="details-button"
-                disabled={adminJobPublishing === job.id}
-                onClick={() => publishAdminJob(job.id)}
-              >
-                {adminJobPublishing === job.id ? 'Publishing...' : 'Publish to Telegram'}
-              </button>
-            </>
+          {(job as Job & { status?: string }).status === 'draft' && (
+            <button
+              type="button"
+              className="details-button"
+              disabled={adminJobPublishing === job.id}
+              onClick={() => publishAdminJob(job.id)}
+            >
+              {adminJobPublishing === job.id ? 'Publishing...' : 'Publish to Telegram'}
+            </button>
           )}
         </div>
       </article>
@@ -2049,7 +2047,7 @@ const publishAdminJob = async (jobId: string) => {
         onClick={() => setSelectedJob(null)}
         aria-label="Close job details"
       >
-        ✕
+        âœ•
       </button>
 
       <h2>{selectedJob.title}</h2>
@@ -2135,7 +2133,7 @@ const publishAdminJob = async (jobId: string) => {
       onClick={() => setShowApplicationForm(false)}
       style={{ marginBottom: '20px' }}
     >
-      ← Back to Job Details
+      â† Back to Job Details
     </button>
 
     <h2>Apply for {selectedJob.title}</h2>
@@ -2310,4 +2308,5 @@ const publishAdminJob = async (jobId: string) => {
   )
 }
 export default App
+
 
