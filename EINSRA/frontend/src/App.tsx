@@ -130,6 +130,19 @@ const [employerApplicationUpdating, setEmployerApplicationUpdating] = useState<n
 const [applicationsLoading, setApplicationsLoading] = useState(false)
 const [applicationsError, setApplicationsError] = useState('')
 const [authReady, setAuthReady] = useState(false)
+const [registrationRequired, setRegistrationRequired] = useState(false)
+const [showRegistrationForm, setShowRegistrationForm] = useState(false)
+const [registrationSubmitting, setRegistrationSubmitting] = useState(false)
+const [registrationMessage, setRegistrationMessage] = useState('')
+const [registrationForm, setRegistrationForm] = useState({
+  name: '',
+  contact: '',
+  age: '',
+  gender: '',
+  skills: '',
+  location: '',
+  portfolio_url: '',
+})
 const [profile, setProfile] = useState<Profile | null>(null)
 const [profileLoading, setProfileLoading] = useState(false)
 const [profileError, setProfileError] = useState('')
@@ -512,7 +525,7 @@ useEffect(() => {
   return () => {
     cancelled = true
   }
-}, [activeTab, authReady])
+}, [activeTab, authReady, registrationRequired])
 
   const filteredJobs = useMemo(() => {
     const keyword = search.toLowerCase().trim()
@@ -878,6 +891,48 @@ const publishAdminJob = async (jobId: string) => {
     document.getElementById('job-search')?.focus()
   }
 }
+
+  const handleRegistrationSubmit = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault()
+    if (!selectedJob) return
+
+    setRegistrationSubmitting(true)
+    setRegistrationMessage('')
+
+    try {
+      const response = await telegramFetch('/auth/register-seeker', {
+        method: 'POST',
+        body: JSON.stringify({
+          ...registrationForm,
+          age: Number(registrationForm.age),
+        }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Registration failed')
+      }
+
+      setProfile(data.user)
+      setRegistrationRequired(false)
+      setShowRegistrationForm(false)
+      setApplicationForm((current) => ({
+        ...current,
+        applicant_name: data.user.name || '',
+        applicant_contact: data.user.contact || '',
+      }))
+      setShowApplicationForm(true)
+    } catch (error) {
+      setRegistrationMessage(
+        error instanceof Error ? error.message : 'Registration failed. Please try again.'
+      )
+    } finally {
+      setRegistrationSubmitting(false)
+    }
+  }
 
   const handleApplicationSubmit = async (
     event: React.FormEvent<HTMLFormElement>
@@ -2116,6 +2171,122 @@ const publishAdminJob = async (jobId: string) => {
   </div>
 )}
 
+{showRegistrationForm && selectedJob && (
+  <div
+    className="registration-page"
+    style={{
+      position: 'fixed',
+      inset: 0,
+      zIndex: 1100,
+      background: '#ffffff',
+      overflowY: 'auto',
+      padding: '24px',
+      color: '#222222',
+    }}
+  >
+    <button
+      type="button"
+      onClick={() => setShowRegistrationForm(false)}
+    >
+      <ArrowLeft size={18} /> Back to Job Details
+    </button>
+
+    <h2>Create Your Seeker Account</h2>
+    <p>Register to apply for {selectedJob.title}.</p>
+
+    <form onSubmit={handleRegistrationSubmit}>
+      <label>Full Name *</label>
+      <input
+        required
+        type="text"
+        value={registrationForm.name}
+        onChange={(event) => setRegistrationForm({
+          ...registrationForm,
+          name: event.target.value,
+        })}
+      />
+
+      <label>Contact Number *</label>
+      <input
+        required
+        type="tel"
+        value={registrationForm.contact}
+        onChange={(event) => setRegistrationForm({
+          ...registrationForm,
+          contact: event.target.value,
+        })}
+      />
+
+      <label>Age *</label>
+      <input
+        required
+        type="number"
+        min="1"
+        max="120"
+        value={registrationForm.age}
+        onChange={(event) => setRegistrationForm({
+          ...registrationForm,
+          age: event.target.value,
+        })}
+      />
+
+      <label>Gender *</label>
+      <select
+        required
+        value={registrationForm.gender}
+        onChange={(event) => setRegistrationForm({
+          ...registrationForm,
+          gender: event.target.value,
+        })}
+      >
+        <option value="">Select Gender</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Prefer not to say">Prefer not to say</option>
+      </select>
+
+      <label>Skills *</label>
+      <textarea
+        required
+        value={registrationForm.skills}
+        onChange={(event) => setRegistrationForm({
+          ...registrationForm,
+          skills: event.target.value,
+        })}
+      />
+
+      <label>Location *</label>
+      <input
+        required
+        type="text"
+        value={registrationForm.location}
+        onChange={(event) => setRegistrationForm({
+          ...registrationForm,
+          location: event.target.value,
+        })}
+      />
+
+      <label>Portfolio URL (Optional)</label>
+      <input
+        type="url"
+        value={registrationForm.portfolio_url}
+        onChange={(event) => setRegistrationForm({
+          ...registrationForm,
+          portfolio_url: event.target.value,
+        })}
+      />
+
+      {registrationMessage && (
+        <p role="alert">{registrationMessage}</p>
+      )}
+
+      <button type="submit" disabled={registrationSubmitting}>
+        {registrationSubmitting ? 'Registering...' : 'Register & Continue'}
+      </button>
+    </form>
+  </div>
+)}
+
 {showApplicationForm && selectedJob && (
   <div
     className="application-page"
@@ -2240,6 +2411,7 @@ const publishAdminJob = async (jobId: string) => {
 )}
 
 
+{!selectedJob && !showRegistrationForm && !showApplicationForm && (
 <nav className="bottom-nav" aria-label="Main navigation">
   {profile?.role === 'admin' ? (
     <>
@@ -2305,9 +2477,15 @@ const publishAdminJob = async (jobId: string) => {
     </>
   )}
 </nav>
+)}
 </main>
   )
 }
 export default App
+
+
+
+
+
 
 

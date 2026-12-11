@@ -45,6 +45,174 @@ router.post("/telegram", telegramAuth, async (req, res) => {
   }
 });
 
+// Register a new seeker from the Mini App
+router.post("/register-seeker", telegramAuth, async (req, res) => {
+  let client;
+  let transactionStarted = false;
+
+  try {
+    if (req.user) {
+      return res.status(409).json({
+        status: "error",
+        message: "This Telegram account is already registered.",
+      });
+    }
+
+    const telegramUser = req.telegramUser;
+
+    if (!telegramUser) {
+      return res.status(401).json({
+        status: "error",
+        message: "Telegram authentication required.",
+      });
+    }
+
+    const {
+      name,
+      contact,
+      age,
+      gender,
+      skills,
+      location,
+      portfolio_url,
+    } = req.body || {};
+
+    const cleanName = typeof name === "string" ? name.trim() : "";
+    const cleanContact = typeof contact === "string" ? contact.trim() : "";
+    const cleanSkills = typeof skills === "string" ? skills.trim() : "";
+    const cleanLocation = typeof location === "string" ? location.trim() : "";
+    const cleanPortfolio =
+      typeof portfolio_url === "string" ? portfolio_url.trim() : "";
+
+    const parsedAge = Number(age);
+
+    if (cleanName.length < 2 || cleanName.length > 150) {
+      return res.status(400).json({
+        status: "error",
+        message: "Enter a valid full name.",
+      });
+    }
+
+    if (!/^\+?[0-9\s()-]{7,20}$/.test(cleanContact)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Enter a valid contact number.",
+      });
+    }
+
+    if (!Number.isInteger(parsedAge) || parsedAge < 1 || parsedAge > 120) {
+      return res.status(400).json({
+        status: "error",
+        message: "Enter a valid age.",
+      });
+    }
+
+    if (!["Male", "Female", "Prefer not to say"].includes(gender)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Select a valid gender.",
+      });
+    }
+
+    if (!cleanSkills || cleanSkills.length > 5000) {
+      return res.status(400).json({
+        status: "error",
+        message: "Enter your skills.",
+      });
+    }
+
+    if (!cleanLocation || cleanLocation.length > 150) {
+      return res.status(400).json({
+        status: "error",
+        message: "Enter your location.",
+      });
+    }
+
+    if (cleanPortfolio) {
+      let portfolioUrl;
+
+      try {
+        portfolioUrl = new URL(cleanPortfolio);
+      } catch {
+        return res.status(400).json({
+          status: "error",
+          message: "Enter a valid portfolio URL.",
+        });
+      }
+
+      if (!["http:", "https:"].includes(portfolioUrl.protocol)) {
+        return res.status(400).json({
+          status: "error",
+          message: "Portfolio URL must use HTTP or HTTPS.",
+        });
+      }
+    }
+
+    client = await pool.connect();
+
+    await client.query("BEGIN");
+    transactionStarted = true;
+
+    const userResult = await client.query(
+      `INSERT INTO users
+        (telegram_id, telegram_username, role, name, contact, age, gender)
+       VALUES ($1, $2, 'seeker', $3, $4, $5, $6)
+       RETURNING id, telegram_id, telegram_username, role, name, contact, age, gender, status`,
+      [
+        telegramUser.id,
+        telegramUser.username || null,
+        cleanName,
+        cleanContact,
+        parsedAge,
+        gender,
+      ]
+    );
+
+    const user = userResult.rows[0];
+
+    await client.query(
+      `INSERT INTO seeker_profiles
+        (user_id, skills, location, cv_url, portfolio_url)
+       VALUES ($1, $2, $3, NULL, $4)`,
+      [
+        user.id,
+        cleanSkills,
+        cleanLocation,
+        cleanPortfolio || null,
+      ]
+    );
+
+    await client.query("COMMIT");
+    transactionStarted = false;
+
+    return res.status(201).json({
+      status: "success",
+      registered: true,
+      user,
+      message: "Seeker registration completed.",
+    });
+  } catch (error) {
+    if (client && transactionStarted) {
+      await client.query("ROLLBACK").catch(() => {});
+    }
+
+    if (error.code === "23505") {
+      return res.status(409).json({
+        status: "error",
+        message: "This Telegram account is already registered.",
+      });
+    }
+
+    console.error("Seeker registration error:", error);
+
+    return res.status(500).json({
+      status: "error",
+      message: "Unable to complete seeker registration.",
+    });
+  } finally {
+    if (client) client.release();
+  }
+});
 // Select employer role
 router.post(
   "/select-employer",
