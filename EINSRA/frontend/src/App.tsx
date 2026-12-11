@@ -1,4 +1,4 @@
-﻿
+
 import { useEffect, useMemo, useState } from 'react'
 import {
   Search,
@@ -12,6 +12,7 @@ import {
   ArrowUpRight,
   SlidersHorizontal,
   Bookmark,
+  ArrowLeft,
 } from 'lucide-react'
 import { telegramFetch } from './telegram'
 import './App.css'
@@ -1198,7 +1199,7 @@ const publishAdminJob = async (jobId: string) => {
     className="admin-page-back"
     onClick={() => setAdminSection('Overview')}
   >
-    â† Back to Overview
+    <ArrowLeft size={16} />
   </button>
     <div className="section-heading">
       <div>
