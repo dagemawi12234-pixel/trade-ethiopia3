@@ -15,7 +15,7 @@ export function telegramFetch(
     ...options,
     headers: {
       ...options.headers,
-      'Content-Type': 'application/json',
+      ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
       'x-telegram-init-data': initData,
     },
   })

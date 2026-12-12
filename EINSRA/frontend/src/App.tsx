@@ -134,6 +134,7 @@ const [registrationRequired, setRegistrationRequired] = useState(false)
 const [showRegistrationForm, setShowRegistrationForm] = useState(false)
 const [registrationSubmitting, setRegistrationSubmitting] = useState(false)
 const [registrationMessage, setRegistrationMessage] = useState('')
+const [registrationCv, setRegistrationCv] = useState<File | null>(null)
 const [registrationForm, setRegistrationForm] = useState({
   name: '',
   contact: '',
@@ -914,6 +915,29 @@ const publishAdminJob = async (jobId: string) => {
 
       if (!response.ok) {
         throw new Error(data.message || 'Registration failed')
+      }
+
+      if (registrationCv) {
+        try {
+          const cvFormData = new FormData()
+          cvFormData.append('cv', registrationCv)
+
+          const cvResponse = await telegramFetch('/profile/cv', {
+            method: 'POST',
+            body: cvFormData,
+          })
+          const cvData = await cvResponse.json()
+
+          if (!cvResponse.ok) {
+            throw new Error(cvData.message || 'CV upload failed')
+          }
+        } catch (cvError) {
+          setApplicationMessage(
+            cvError instanceof Error
+              ? `Account created, but CV upload failed: ${cvError.message}. You can upload it later from your profile.`
+              : 'Account created, but CV upload failed. You can upload it later from your profile.'
+          )
+        }
       }
 
       setProfile(data.user)
@@ -2103,7 +2127,7 @@ const publishAdminJob = async (jobId: string) => {
         onClick={() => setSelectedJob(null)}
         aria-label="Close job details"
       >
-        ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¢
+        ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Â¦ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢
       </button>
 
       <h2>{selectedJob.title}</h2>
@@ -2257,6 +2281,35 @@ const publishAdminJob = async (jobId: string) => {
         })}
       />
 
+      <label>CV / Resume (PDF, Optional — Max 5MB)</label>
+      <input
+        type="file"
+        accept=".pdf,application/pdf"
+        onChange={(event) => {
+          const file = event.target.files?.[0] ?? null
+
+          if (file && (
+            file.type !== 'application/pdf' ||
+            !file.name.toLowerCase().endsWith('.pdf')
+          )) {
+            setRegistrationCv(null)
+            setRegistrationMessage('Please select a PDF file.')
+            event.target.value = ''
+            return
+          }
+
+          if (file && file.size > 5 * 1024 * 1024) {
+            setRegistrationCv(null)
+            setRegistrationMessage('CV file must be 5MB or smaller.')
+            event.target.value = ''
+            return
+          }
+
+          setRegistrationCv(file)
+          setRegistrationMessage('')
+        }}
+      />
+
       <label>Portfolio URL (Optional)</label>
       <input
         type="url"
@@ -2287,7 +2340,7 @@ const publishAdminJob = async (jobId: string) => {
       onClick={() => setShowApplicationForm(false)}
       style={{ marginBottom: '20px' }}
     >
-      ÃƒÂ¢Ã¢â‚¬Â Ã‚Â Back to Job Details
+      ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Back to Job Details
     </button>
 
     <h2>Apply for {selectedJob.title}</h2>
