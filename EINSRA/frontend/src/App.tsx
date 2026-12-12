@@ -2174,15 +2174,6 @@ const publishAdminJob = async (jobId: string) => {
 {showRegistrationForm && selectedJob && (
   <div
     className="registration-page"
-    style={{
-      position: 'fixed',
-      inset: 0,
-      zIndex: 1100,
-      background: '#ffffff',
-      overflowY: 'auto',
-      padding: '24px',
-      color: '#222222',
-    }}
   >
     <button
       type="button"
@@ -2290,15 +2281,6 @@ const publishAdminJob = async (jobId: string) => {
 {showApplicationForm && selectedJob && (
   <div
     className="application-page"
-    style={{
-      position: 'fixed',
-      inset: 0,
-      zIndex: 1000,
-      background: '#ffffff',
-      overflowY: 'auto',
-      padding: '24px',
-      color: '#222222',
-    }}
   >
     <button
       type="button"

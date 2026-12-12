@@ -953,3 +953,241 @@ button {
 .admin-dashboard > .job-card .job-card-footer:empty {
   display: none;
 }
+
+/* EINSRA - Job Details, Registration and Application pages */
+.registration-page,
+.application-page {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1100 !important;
+  overflow-y: auto !important;
+  padding: max(24px, env(safe-area-inset-top)) 20px calc(36px + env(safe-area-inset-bottom)) !important;
+  background: #F3F8F8 !important;
+  color: #202D2D !important;
+  font-family: inherit;
+}
+
+.registration-page > *,
+.application-page > * {
+  width: 100%;
+  max-width: 680px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.registration-page > button:first-child,
+.application-page > button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  min-height: 42px;
+  margin-bottom: 25px !important;
+  padding: 9px 15px;
+  border: 1px solid #DCEAE8;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #168B82;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.registration-page > h2,
+.application-page > h2 {
+  max-width: 680px;
+  margin-top: 0;
+  margin-bottom: 9px;
+  color: #173C3A;
+  font-size: clamp(25px, 5vw, 32px);
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+}
+
+.registration-page > p,
+.application-page > p {
+  margin-top: 0;
+  margin-bottom: 25px;
+  color: #71817F;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.registration-page form,
+.application-page form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 25px;
+  border: 1px solid #E2ECEA;
+  border-radius: 20px;
+  background: #FFFFFF;
+  box-shadow: 0 12px 35px rgba(23, 60, 58, 0.06);
+}
+
+.registration-page form h3,
+.application-page form h3 {
+  margin: 0 0 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #EDF2F1;
+  color: #173C3A;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.registration-page form label,
+.application-page form label {
+  display: block;
+  margin-top: 8px;
+  color: #344B49;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.registration-page form input,
+.registration-page form select,
+.registration-page form textarea,
+.application-page form input,
+.application-page form select,
+.application-page form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 5px;
+  padding: 12px 14px;
+  border: 1px solid #DCE8E6;
+  border-radius: 11px;
+  outline: none;
+  background: #FAFCFC;
+  color: #263B39;
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.registration-page form textarea,
+.application-page form textarea {
+  min-height: 105px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.registration-page form input:focus,
+.registration-page form select:focus,
+.registration-page form textarea:focus,
+.application-page form input:focus,
+.application-page form select:focus,
+.application-page form textarea:focus {
+  border-color: #20A99F;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(32, 169, 159, 0.12);
+}
+
+.registration-page form button[type="submit"],
+.application-page form button[type="submit"] {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 13px;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #20A99F, #168B82);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 7px 17px rgba(32, 169, 159, 0.2);
+}
+
+.registration-page form button[type="submit"]:disabled,
+.application-page form button[type="submit"]:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.registration-page form [role="alert"],
+.application-page form [role="status"] {
+  padding: 12px 14px;
+  border: 1px solid #F2D4D4;
+  border-radius: 10px;
+  background: #FFF5F5;
+  color: #B42318;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Job details page */
+.job-modal-overlay {
+  background: rgba(14, 35, 34, 0.55) !important;
+  backdrop-filter: blur(5px);
+  padding: 16px !important;
+}
+
+.job-modal {
+  box-sizing: border-box;
+  max-width: 680px !important;
+  min-height: auto !important;
+  margin: 12px auto !important;
+  padding: 26px !important;
+  border: 1px solid #E4ECEA;
+  border-radius: 22px;
+  background: #FFFFFF;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.16);
+}
+
+.job-modal h2 {
+  color: #173C3A;
+  font-size: 27px;
+  line-height: 1.25;
+  font-weight: 800;
+}
+
+.job-modal h3 {
+  margin-top: 25px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #E8F0EF;
+  color: #168B82;
+  font-size: 17px;
+}
+
+.job-modal p {
+  color: #526361;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.job-modal > button:last-child {
+  min-height: 50px;
+  padding: 13px 24px;
+  border: 0;
+  border-radius: 12px;
+  background: #20A99F;
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+@media (max-width: 600px) {
+  .registration-page,
+  .application-page {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  .registration-page form,
+  .application-page form {
+    padding: 19px 16px;
+    border-radius: 16px;
+  }
+
+  .job-modal-overlay {
+    padding: 8px !important;
+  }
+
+  .job-modal {
+    margin: 5px auto !important;
+    padding: 20px 17px !important;
+    border-radius: 17px;
+  }
+}
