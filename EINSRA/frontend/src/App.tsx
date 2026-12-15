@@ -47,10 +47,13 @@ type Profile = {
   role: string
   name: string
   contact: string | null
+  age: number | null
+  gender: string | null
   status: string
   skills: string | null
   location: string | null
   cv_url: string | null
+  portfolio_url: string | null
 }
 
 type AdminCompany = {
@@ -429,7 +432,7 @@ useEffect(() => {
 }, [jobs, telegramStartHandled])
 
   useEffect(() => {
-  if (activeTab !== 'Applications') return
+  if (activeTab !== 'Applications' && activeTab !== 'Home') return
 
   let cancelled = false
 
@@ -577,6 +580,19 @@ const handleSaveProfile = async () => {
     setProfileSaving(false)
   }
 }
+const profileCompletion = Math.round(
+  [
+    Boolean(profile?.name?.trim()),
+    Boolean(profile?.contact?.trim()),
+    profile?.age !== null && profile?.age !== undefined,
+    Boolean(profile?.gender?.trim()),
+    Boolean(profile?.skills?.trim()),
+    Boolean(profile?.location?.trim()),
+    Boolean(profile?.cv_url),
+    Boolean(profile?.portfolio_url?.trim()),
+  ].filter(Boolean).length * 12.5
+)
+
 const visibleJobs =
   activeTab === 'Saved'
     ? savedJobList
@@ -1050,22 +1066,46 @@ const publishAdminJob = async (jobId: string) => {
   </section>
 )}
 
-     {profile?.role === 'seeker' && (
-  <section className="welcome" id="home">
-        <p className="eyebrow">CAREER OPPORTUNITIES</p>
-        <h1>
-          Find work that
-          <br />
-          <span>moves you forward.</span>
-        </h1>
-        <p className="welcome-description">
-          Explore opportunities, discover companies and take
-          the next step in your career.
-        </p>
-      </section>
-)}
+      {profile?.role === 'seeker' && activeTab === 'Home' && (
+  <section className="seeker-dashboard">
+    <div className="dashboard-heading">
+      <p className="eyebrow">YOUR CAREER OVERVIEW</p>
+      <h2>Welcome back, {profile.name || 'Job Seeker'}</h2>
+      <p>Keep track of your career progress and activity.</p>
+    </div>
 
-      {profile?.role === 'seeker' && (
+    <div className="seeker-stat-grid">
+      <button type="button" className="seeker-stat-card" onClick={() => handleTab('Applications')}>
+        <span className="seeker-stat-icon"><FileText size={21} /></span>
+        <strong>{applications.length}</strong>
+        <span>Applications</span>
+        <small>View your applications</small>
+      </button>
+
+      <button type="button" className="seeker-stat-card" onClick={() => handleTab('Saved')}>
+        <span className="seeker-stat-icon"><Bookmark size={21} /></span>
+        <strong>{savedJobs.length}</strong>
+        <span>Saved Jobs</span>
+        <small>Review saved opportunities</small>
+      </button>
+    </div>
+
+    <button type="button" className="seeker-completion-card" onClick={() => handleTab('Profile')}>
+      <div className="completion-card-top">
+        <div>
+          <span>Profile Completion</span>
+          <p>Complete your profile to strengthen your application.</p>
+        </div>
+        <strong>{profileCompletion}%</strong>
+      </div>
+      <div className="completion-progress-track">
+        <div className="completion-progress-fill" style={{ width: `${profileCompletion}%` }} />
+      </div>
+      <span className="completion-card-link">View and complete your profile <ArrowUpRight size={16} /></span>
+    </button>
+  </section>
+)}
+{profile?.role === 'seeker' && activeTab === 'Saved' && (
   <section className="search-area">
         <div className="search-box">
           <Search size={20} strokeWidth={1.8} />
@@ -1087,7 +1127,7 @@ const publishAdminJob = async (jobId: string) => {
       </section>
 )}
 
-      {profile?.role === 'seeker' && (
+      {profile?.role === 'seeker' && (activeTab === 'Saved' || activeTab === 'Applications') && (
   <section className="jobs-section">
         <div className="section-heading">
           <div>
@@ -1113,7 +1153,7 @@ const publishAdminJob = async (jobId: string) => {
           <p className="message error-message">{error}</p>
         )}
 
-        {(activeTab === 'Home' || activeTab === 'Saved') &&
+        {activeTab === 'Saved' &&
         !loading &&
         !error &&
         visibleJobs.length === 0 && (
@@ -1157,7 +1197,7 @@ const publishAdminJob = async (jobId: string) => {
   </div>
 )}
 
-{(activeTab === 'Home' || activeTab === 'Saved') && (
+{activeTab === 'Saved' && (
   <div className="job-list">
           {visibleJobs.map((job) => (
             <article className="job-card" key={job.id}>
@@ -1228,7 +1268,7 @@ const publishAdminJob = async (jobId: string) => {
 
 {activeTab === 'Admin Dashboard' &&
   adminSection === 'Overview' && (
-  <section className="jobs-section admin-dashboard">
+  <section className="jobs-section admin-dashboard admin-overview-page">
     <div className="section-heading">
       <div>
         <h2>Platform Overview</h2>
@@ -1272,7 +1312,7 @@ const publishAdminJob = async (jobId: string) => {
 
 {activeTab === 'Admin Dashboard' &&
   adminSection === 'Company Management' && (
- <section className="jobs-section admin-dashboard">
+ <section className="jobs-section admin-dashboard admin-company-page">
   <button
     type="button"
     className="admin-page-back"
@@ -1368,7 +1408,7 @@ const publishAdminJob = async (jobId: string) => {
 
 {activeTab === 'Admin Dashboard' &&
   ['Seeker Management', 'Employer Management', 'Admin Management'].includes(adminSection) && (
- <section className="jobs-section admin-dashboard">
+ <section className="jobs-section admin-dashboard admin-user-page">
   <button
     type="button"
     className="admin-page-back"
@@ -1477,7 +1517,7 @@ const publishAdminJob = async (jobId: string) => {
 
 {activeTab === 'Admin Dashboard' &&
   adminSection === 'Job Management' && (
-  <section className="jobs-section admin-dashboard">
+  <section className="jobs-section admin-dashboard admin-job-management-page">
   <button
     type="button"
     className="admin-page-back"
@@ -1820,7 +1860,7 @@ const publishAdminJob = async (jobId: string) => {
 )}
 
 {activeTab === 'Dashboard' && (
-  <section className="jobs-section">
+  <section className="jobs-section employer-inbox-section">
     <div className="section-heading">
       <div>
         <h2>Applicant Inbox</h2>
@@ -1878,7 +1918,7 @@ const publishAdminJob = async (jobId: string) => {
 )}
 
 {selectedApplicant && (
-  <div className="profile-card applicant-details">
+  <div className="profile-card applicant-details employer-applicant-details">
     <div className="section-heading">
       <div>
         <h2>Applicant Profile</h2>
@@ -1999,6 +2039,44 @@ const publishAdminJob = async (jobId: string) => {
       <p className="message">{profileMessage}</p>
     )}
 
+    {!profileLoading && profile && profile.role === 'seeker' && (
+      <div className="seeker-profile-overview">
+        <div className="seeker-profile-summary">
+          <div className="profile-summary-heading">
+            <div>
+              <p className="eyebrow">PROFILE STRENGTH</p>
+              <h2>Your Profile</h2>
+              <p>Keep your information complete and up to date.</p>
+            </div>
+            <strong>{profileCompletion}%</strong>
+          </div>
+          <div className="completion-progress-track">
+            <div className="completion-progress-fill" style={{ width: `${profileCompletion}%` }} />
+          </div>
+          <div className="profile-verification-row">
+            <span>Verification Status</span>
+            <strong>Not available</strong>
+          </div>
+        </div>
+
+        <div className="profile-document-grid">
+          <div className="profile-document-card">
+            <span>CV / Resume</span>
+            <strong>{profile.cv_url ? 'Uploaded' : 'Not uploaded'}</strong>
+            {profile.cv_url && (
+              <a href={profile.cv_url} target="_blank" rel="noreferrer">View CV</a>
+            )}
+          </div>
+          <div className="profile-document-card">
+            <span>Portfolio</span>
+            <strong>{profile.portfolio_url ? 'Added' : 'Not added'}</strong>
+            {profile.portfolio_url && (
+              <a href={profile.portfolio_url} target="_blank" rel="noreferrer">View Portfolio</a>
+            )}
+          </div>
+        </div>
+      </div>
+    )}
     {!profileLoading && profile && (
       <div className="profile-card">
         <div className="profile-header">
@@ -2127,7 +2205,7 @@ const publishAdminJob = async (jobId: string) => {
         onClick={() => setSelectedJob(null)}
         aria-label="Close job details"
       >
-        ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Â¦ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢
+        ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢
       </button>
 
       <h2>{selectedJob.title}</h2>
@@ -2281,7 +2359,7 @@ const publishAdminJob = async (jobId: string) => {
         })}
       />
 
-      <label>CV / Resume (PDF, Optional — Max 5MB)</label>
+      <label>CV / Resume (PDF, Optional â€” Max 5MB)</label>
       <input
         type="file"
         accept=".pdf,application/pdf"
@@ -2340,7 +2418,7 @@ const publishAdminJob = async (jobId: string) => {
       onClick={() => setShowApplicationForm(false)}
       style={{ marginBottom: '20px' }}
     >
-      ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Back to Job Details
+      ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Back to Job Details
     </button>
 
     <h2>Apply for {selectedJob.title}</h2>
@@ -2492,12 +2570,12 @@ const publishAdminJob = async (jobId: string) => {
     <>
       <button type="button" className={activeTab === 'Home' ? 'active' : ''} onClick={() => handleTab('Home')}>
         <House size={20} strokeWidth={1.8} />
-        <span>Home</span>
+        <span>Dashboard</span>
       </button>
 
       <button type="button" className={activeTab === 'Saved' ? 'active' : ''} onClick={() => handleTab('Saved')}>
         <Bookmark size={20} strokeWidth={1.8} />
-        <span>Saved</span>
+        <span>Saved Jobs</span>
       </button>
 
       <button type="button" className={activeTab === 'Applications' ? 'active' : ''} onClick={() => handleTab('Applications')}>
@@ -2517,10 +2595,3 @@ const publishAdminJob = async (jobId: string) => {
   )
 }
 export default App
-
-
-
-
-
-
-
