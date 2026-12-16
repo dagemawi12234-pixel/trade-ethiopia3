@@ -56,6 +56,16 @@ type Profile = {
   portfolio_url: string | null
 }
 
+type AppNotification = {
+  id: number
+  application_id: number | null
+  title: string
+  message: string
+  type: string
+  is_read: boolean
+  created_at: string
+}
+
 type AdminCompany = {
   id: number
   name: string
@@ -132,6 +142,10 @@ const [selectedApplicant, setSelectedApplicant] = useState<any | null>(null)
 const [employerApplicationUpdating, setEmployerApplicationUpdating] = useState<number | null>(null)
 const [applicationsLoading, setApplicationsLoading] = useState(false)
 const [applicationsError, setApplicationsError] = useState('')
+const [notifications, setNotifications] = useState<AppNotification[]>([])
+const [notificationsLoading, setNotificationsLoading] = useState(false)
+const [notificationsError, setNotificationsError] = useState('')
+const [notificationsUnreadCount, setNotificationsUnreadCount] = useState(0)
 const [authReady, setAuthReady] = useState(false)
 const [registrationRequired, setRegistrationRequired] = useState(false)
 const [showRegistrationForm, setShowRegistrationForm] = useState(false)
@@ -158,7 +172,9 @@ const [profileForm, setProfileForm] = useState({
   contact: '',
   skills: '',
   location: '',
+  portfolio_url: '',
 })
+const [profileCv, setProfileCv] = useState<File | null>(null)
 const [selectedJob, setSelectedJob] = useState<Job | null>(null)
 const [showApplicationForm, setShowApplicationForm] = useState(false)
 
@@ -355,13 +371,8 @@ useEffect(() => {
         if (cancelled) return
 
         if (data.registered === false) {
-          const startParam = webApp.initDataUnsafe?.start_param || ''
-          const match = startParam.match(/^job_(\d+)$/)
-          const botUrl = match
-            ? `https://t.me/einsra_bot?start=job_${match[1]}`
-            : 'https://t.me/einsra_bot'
-
-          webApp.openTelegramLink(botUrl)
+          setRegistrationRequired(true)
+          setAuthReady(true)
           return
         }
 
@@ -396,7 +407,7 @@ useEffect(() => {
 }, [authReady])
 
 useEffect(() => {
-  const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param
+  const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param || new URLSearchParams(window.location.search).get('tab') || ''
 
   if (!startParam || telegramStartHandled) return
 
@@ -409,6 +420,7 @@ useEffect(() => {
 
     if (job) {
       setSelectedJob(job)
+      if (registrationRequired) setShowRegistrationForm(true)
     }
 
     setTelegramStartHandled(true)
@@ -418,6 +430,7 @@ useEffect(() => {
   const tabMap: Record<string, string> = {
     profile: 'Profile',
     applications: 'Applications',
+    notifications: 'Notifications',
     saved: 'Saved',
     home: 'Home',
   }
@@ -429,7 +442,7 @@ useEffect(() => {
   }
 
   setTelegramStartHandled(true)
-}, [jobs, telegramStartHandled])
+}, [jobs, telegramStartHandled, registrationRequired])
 
   useEffect(() => {
   if (activeTab !== 'Applications' && activeTab !== 'Home') return
@@ -472,7 +485,52 @@ useEffect(() => {
 }, [activeTab])
 
 useEffect(() => {
-  if (!authReady) return
+  if (
+    activeTab !== 'Notifications' ||
+    !authReady ||
+    registrationRequired ||
+    profile?.role !== 'seeker'
+  ) return
+
+  let cancelled = false
+
+  const loadNotifications = async () => {
+    setNotificationsLoading(true)
+    setNotificationsError('')
+
+    try {
+      const response = await telegramFetch('/applications/notifications')
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Unable to load notifications')
+      }
+
+      if (!cancelled) {
+        setNotifications(data.notifications || [])
+        setNotificationsUnreadCount(data.unreadCount || 0)
+      }
+    } catch (error) {
+      if (!cancelled) {
+        setNotificationsError(
+          error instanceof Error ? error.message : 'Unable to load notifications'
+        )
+      }
+    } finally {
+      if (!cancelled) {
+        setNotificationsLoading(false)
+      }
+    }
+  }
+
+  loadNotifications()
+
+  return () => {
+    cancelled = true
+  }
+}, [activeTab, authReady, registrationRequired, profile?.role])
+useEffect(() => {
+  if (!authReady || registrationRequired) return
 
   if (
     activeTab !== 'Profile' &&
@@ -511,6 +569,7 @@ useEffect(() => {
           contact: data.profile.contact || '',
           skills: data.profile.skills || '',
           location: data.profile.location || '',
+          portfolio_url: data.profile.portfolio_url || '',
         })
       }
     } catch (error) {
@@ -567,9 +626,30 @@ const handleSaveProfile = async () => {
       throw new Error(data.message || 'Unable to update profile')
     }
 
-    setProfile((current) =>
-      current ? { ...current, ...profileForm } : current
-    )
+    if (profileCv) {
+      const cvFormData = new FormData()
+      cvFormData.append('cv', profileCv)
+
+      const cvResponse = await telegramFetch('/profile/cv', {
+        method: 'POST',
+        body: cvFormData,
+      })
+      const cvData = await cvResponse.json()
+
+      if (!cvResponse.ok) {
+        throw new Error(cvData.message || 'CV upload failed')
+      }
+    }
+
+    const profileResponse = await telegramFetch('/profile')
+    const profileData = await profileResponse.json()
+
+    if (!profileResponse.ok || !profileData.profile) {
+      throw new Error(profileData.message || 'Profile updated, but refresh failed')
+    }
+
+    setProfile(profileData.profile)
+    setProfileCv(null)
     setProfileEditing(false)
     setProfileMessage('Profile updated successfully!')
   } catch (error) {
@@ -909,6 +989,34 @@ const publishAdminJob = async (jobId: string) => {
   }
 }
 
+const markNotificationRead = async (notificationId: number) => {
+  const notification = notifications.find((item) => item.id === notificationId)
+
+  if (!notification || notification.is_read) return
+
+  try {
+    const response = await telegramFetch(
+      `/applications/notifications/${notificationId}/read`,
+      { method: 'PATCH' }
+    )
+    const data = await response.json()
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Unable to update notification')
+    }
+
+    setNotifications((current) =>
+      current.map((item) =>
+        item.id === notificationId ? { ...item, is_read: true } : item
+      )
+    )
+    setNotificationsUnreadCount((current) => Math.max(0, current - 1))
+  } catch (error) {
+    setNotificationsError(
+      error instanceof Error ? error.message : 'Unable to update notification'
+    )
+  }
+}
   const handleRegistrationSubmit = async (
     event: React.FormEvent<HTMLFormElement>
   ) => {
@@ -964,7 +1072,7 @@ const publishAdminJob = async (jobId: string) => {
         applicant_name: data.user.name || '',
         applicant_contact: data.user.contact || '',
       }))
-      setShowApplicationForm(true)
+      setShowApplicationForm(false)
     } catch (error) {
       setRegistrationMessage(
         error instanceof Error ? error.message : 'Registration failed. Please try again.'
@@ -1027,6 +1135,7 @@ const publishAdminJob = async (jobId: string) => {
         <button
           className="notification-button"
           aria-label="Notifications"
+          onClick={() => handleTab('Notifications')}
           type="button"
         >
           <Bell size={20} strokeWidth={1.8} />
@@ -2160,6 +2269,52 @@ const publishAdminJob = async (jobId: string) => {
               }
             />
 
+            <label>Portfolio URL</label>
+            <input
+              type="url"
+              value={profileForm.portfolio_url}
+              onChange={(event) =>
+                setProfileForm({ ...profileForm, portfolio_url: event.target.value })
+              }
+              placeholder="https://your-portfolio.com"
+            />
+
+            <label>CV / Resume (PDF, max 5MB)</label>
+            <input
+              type="file"
+              accept=".pdf,application/pdf"
+              onChange={(event) => {
+                const file = event.target.files?.[0] || null
+
+                if (file && (
+                  file.type !== 'application/pdf' ||
+                  !file.name.toLowerCase().endsWith('.pdf')
+                )) {
+                  setProfileCv(null)
+                  setProfileError('Please select a PDF file.')
+                  event.target.value = ''
+                  return
+                }
+
+                if (file && file.size > 5 * 1024 * 1024) {
+                  setProfileCv(null)
+                  setProfileError('CV file must be 5MB or smaller.')
+                  event.target.value = ''
+                  return
+                }
+
+                setProfileCv(file)
+                setProfileError('')
+              }}
+            />
+            <small>
+              {profileCv
+                ? `Selected: ${profileCv.name}`
+                : profile.cv_url
+                  ? 'A CV is already uploaded. Select a new PDF to replace it.'
+                  : 'No CV uploaded yet.'}
+            </small>
+
             <div className="profile-actions">
               <button
                 type="submit"
@@ -2173,11 +2328,14 @@ const publishAdminJob = async (jobId: string) => {
                 type="button"
                 onClick={() => {
                   setProfileEditing(false)
+                  setProfileCv(null)
+                  setProfileError('')
                   setProfileForm({
                     name: profile.name || '',
                     contact: profile.contact || '',
                     skills: profile.skills || '',
                     location: profile.location || '',
+                    portfolio_url: profile.portfolio_url || '',
                   })
                 }}
               >
@@ -2191,6 +2349,61 @@ const publishAdminJob = async (jobId: string) => {
   </div>
 )}
 
+{profile?.role === 'seeker' && activeTab === 'Notifications' && (
+  <section className="profile-section notifications-section">
+    <div className="notifications-header">
+      <h2>Job Notifications</h2>
+      <span>{notificationsUnreadCount} unread</span>
+    </div>
+
+    {notificationsLoading && (
+      <div className="empty-state">Loading notifications...</div>
+    )}
+
+    {!notificationsLoading && notificationsError && (
+      <div className="empty-state">{notificationsError}</div>
+    )}
+
+    {!notificationsLoading && !notificationsError && notifications.length === 0 && (
+      <div className="empty-state">
+        <Bell size={28} />
+        <h3>No notifications yet</h3>
+        <p>Updates about your job applications will appear here.</p>
+      </div>
+    )}
+
+    {!notificationsLoading && notifications.length > 0 && (
+      <div className="notifications-list">
+        {notifications.map((notification) => (
+          <article
+            key={notification.id}
+            className={`notification-item ${notification.is_read ? '' : 'notification-unread'}`}
+          >
+            <div className="notification-item-content">
+              <div className="notification-item-heading">
+                <h3>{notification.title}</h3>
+                {!notification.is_read && <span>New</span>}
+              </div>
+              <p>{notification.message}</p>
+              <time dateTime={notification.created_at}>
+                {new Date(notification.created_at).toLocaleString()}
+              </time>
+            </div>
+
+            {!notification.is_read && (
+              <button
+                type="button"
+                onClick={() => markNotificationRead(notification.id)}
+              >
+                Mark as read
+              </button>
+            )}
+          </article>
+        ))}
+      </div>
+    )}
+  </section>
+)}
 {selectedJob && !showApplicationForm && (
   <div
     className="job-modal-overlay"
@@ -2205,7 +2418,7 @@ const publishAdminJob = async (jobId: string) => {
         onClick={() => setSelectedJob(null)}
         aria-label="Close job details"
       >
-        ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢
+        <ArrowLeft size={18} />
       </button>
 
       <h2>{selectedJob.title}</h2>
@@ -2359,7 +2572,7 @@ const publishAdminJob = async (jobId: string) => {
         })}
       />
 
-      <label>CV / Resume (PDF, Optional â€” Max 5MB)</label>
+      <label>CV / Resume (Optional - Max 5MB)</label>
       <input
         type="file"
         accept=".pdf,application/pdf"
@@ -2418,7 +2631,7 @@ const publishAdminJob = async (jobId: string) => {
       onClick={() => setShowApplicationForm(false)}
       style={{ marginBottom: '20px' }}
     >
-      ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Back to Job Details
+      <ArrowLeft size={18} /> Back to Job Details
     </button>
 
     <h2>Apply for {selectedJob.title}</h2>

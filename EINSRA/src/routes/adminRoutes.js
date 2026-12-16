@@ -1,4 +1,4 @@
-﻿const express = require("express");
+const express = require("express");
 const pool = require("../config/db");
 const telegramAuth = require("../middleware/telegramAuth");
 const requireRole = require("../middleware/requireRole");
@@ -738,7 +738,7 @@ router.post("/jobs/:id/publish", async (req, res) => {
       });
     }
 
-    const detailsUrl = `https://t.me/einsra_bot?start=job_${job.id}`;
+    const detailsUrl = `https://t.me/einsra_bot?startapp=job_${job.id}`;
 
     await client.query("COMMIT");
 

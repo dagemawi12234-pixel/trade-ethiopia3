@@ -168,7 +168,7 @@ async function editJobChannelMessage(messageId, job) {
           inline_keyboard: [[
             {
               text: "View Details",
-              url: `https://t.me/einsra_bot?start=job_${job.id}`,
+              url: `https://t.me/einsra_bot?startapp=job_${job.id}`,
             },
           ]],
         },

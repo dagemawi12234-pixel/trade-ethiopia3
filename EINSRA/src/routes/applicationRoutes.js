@@ -320,6 +320,27 @@ router.patch(
         hired: "Hired",
       };
 
+      // Save an in-app notification; failure must not undo the status update
+      try {
+        await pool.query(
+          `INSERT INTO notifications
+             (user_id, application_id, title, message, type)
+           VALUES ($1, $2, $3, $4, $5)`,
+          [
+            applicant.rows[0].seeker_id,
+            applicationId,
+            `Application ${statusLabels[status]}`,
+            `Your application for ${applicant.rows[0].job_title} has been ${statusLabels[status].toLowerCase()}.`,
+            "application_status",
+          ]
+        );
+      } catch (notificationError) {
+        console.error(
+          "Save in-app notification error:",
+          notificationError.message
+        );
+      }
+
       // Notify applicant; notification failure must not undo the update
       if (applicant.rows[0].telegram_id) {
         try {
@@ -539,4 +560,80 @@ router.post(
   }
 );
 
+
+// Get notifications for the authenticated seeker
+router.get(
+  "/notifications",
+  telegramAuth,
+  requireRole("seeker"),
+  async (req, res) => {
+    try {
+      const result = await pool.query(
+        `SELECT id, application_id, title, message, type, is_read, created_at
+         FROM notifications
+         WHERE user_id = $1
+         ORDER BY created_at DESC
+         LIMIT 100`,
+        [req.user.id]
+      );
+
+      res.json({
+        status: "success",
+        notifications: result.rows,
+        unreadCount: result.rows.filter((item) => !item.is_read).length,
+      });
+    } catch (error) {
+      console.error("Get seeker notifications error:", error.message);
+      res.status(500).json({
+        status: "error",
+        message: "Unable to fetch notifications",
+      });
+    }
+  }
+);
+
+// Mark one of the seeker's notifications as read
+router.patch(
+  "/notifications/:id/read",
+  telegramAuth,
+  requireRole("seeker"),
+  async (req, res) => {
+    try {
+      const notificationId = Number(req.params.id);
+
+      if (!Number.isSafeInteger(notificationId) || notificationId <= 0) {
+        return res.status(400).json({
+          status: "error",
+          message: "Invalid notification ID",
+        });
+      }
+
+      const result = await pool.query(
+        `UPDATE notifications
+         SET is_read = TRUE
+         WHERE id = $1 AND user_id = $2
+         RETURNING id, is_read`,
+        [notificationId, req.user.id]
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          status: "error",
+          message: "Notification not found",
+        });
+      }
+
+      res.json({
+        status: "success",
+        notification: result.rows[0],
+      });
+    } catch (error) {
+      console.error("Mark notification read error:", error.message);
+      res.status(500).json({
+        status: "error",
+        message: "Unable to update notification",
+      });
+    }
+  }
+);
 module.exports = router;

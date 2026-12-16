@@ -3,6 +3,7 @@ const router = express.Router();
 const pool = require("../config/db");
 const telegramAuth = require("../middleware/telegramAuth");
 const requireRole = require("../middleware/requireRole");
+const { sendTelegramMessage } = require("../utils/telegramBot");
 
 // Telegram Login - existing users only
 router.post("/telegram", telegramAuth, async (req, res) => {
@@ -184,6 +185,15 @@ router.post("/register-seeker", telegramAuth, async (req, res) => {
 
     await client.query("COMMIT");
     transactionStarted = false;
+
+    try {
+      await sendTelegramMessage(
+        telegramUser.id,
+        `Welcome to EINSRA, ${cleanName}! Your Job Seeker registration is complete. You can now explore job opportunities in the Mini App.`
+      );
+    } catch (telegramError) {
+      console.error("Seeker welcome message error:", telegramError.message);
+    }
 
     return res.status(201).json({
       status: "success",
