@@ -6,6 +6,13 @@ const telegramAuth = require("../middleware/telegramAuth");
 const requireRole = require("../middleware/requireRole");
 const { sendTelegramMessage } = require("../utils/telegramBot");
 const supabase = require("../config/supabase");
+const multer = require("multer");
+const crypto = require("crypto");
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
 
 console.log("Application routes loaded!");
 
@@ -376,6 +383,7 @@ router.post(
   "/:jobId",
   telegramAuth,
   requireRole("seeker"),
+  upload.single("cv"),
   async (req, res) => {
     try {
       const jobId = Number(req.params.jobId);
@@ -484,6 +492,33 @@ router.post(
         });
       }
 
+      let applicationCvPath = additionalCvUrl || null;
+
+      if (req.file) {
+        const isPdf =
+          req.file.mimetype === "application/pdf" &&
+          req.file.originalname.toLowerCase().endsWith(".pdf");
+
+        if (!isPdf) {
+          return res.status(400).json({
+            status: "error",
+            message: "Only PDF files are allowed",
+          });
+        }
+
+        applicationCvPath = `applicants/${req.user.id}/${crypto.randomUUID()}.pdf`;
+
+        const { error: uploadError } = await supabase.storage
+          .from("einsra-cvs")
+          .upload(applicationCvPath, req.file.buffer, {
+            contentType: "application/pdf",
+            upsert: false,
+          });
+
+        if (uploadError) {
+          throw uploadError;
+        }
+      }
       // Save application with profile information
       const result = await pool.query(
         `INSERT INTO applications (
@@ -516,7 +551,7 @@ router.post(
           applicant.portfolio_url,
           additionalInfo || null,
           coverLetter,
-          additionalCvUrl || null,
+          applicationCvPath,
           additionalPortfolioUrl || null,
         ]
       );

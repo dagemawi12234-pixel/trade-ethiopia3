@@ -180,17 +180,10 @@ const [showApplicationForm, setShowApplicationForm] = useState(false)
 
 
 const [applicationForm, setApplicationForm] = useState({
-  applicant_name: '',
-  applicant_contact: '',
-  experience: '',
-  telegram_username: window.Telegram?.WebApp?.initDataUnsafe?.user?.username
-    ? `@${window.Telegram.WebApp.initDataUnsafe.user.username}`
-    : '',
-  portfolio_url: '',
-  additional_info: '',
+  additional_portfolio_url: '',
   cover_letter: '',
 })
-
+const [applicationCv, setApplicationCv] = useState<File | null>(null)
 const [applicationSubmitting, setApplicationSubmitting] = useState(false)
 const [applicationMessage, setApplicationMessage] = useState('')
 
@@ -1067,11 +1060,7 @@ const markNotificationRead = async (notificationId: number) => {
       setProfile(data.user)
       setRegistrationRequired(false)
       setShowRegistrationForm(false)
-      setApplicationForm((current) => ({
-        ...current,
-        applicant_name: data.user.name || '',
-        applicant_contact: data.user.contact || '',
-      }))
+
       setShowApplicationForm(false)
     } catch (error) {
       setRegistrationMessage(
@@ -1093,11 +1082,19 @@ const markNotificationRead = async (notificationId: number) => {
     setApplicationMessage('')
 
     try {
+      const formData = new FormData()
+      formData.append('cover_letter', applicationForm.cover_letter)
+      formData.append('additional_portfolio_url', applicationForm.additional_portfolio_url)
+
+      if (applicationCv) {
+        formData.append('cv', applicationCv)
+      }
+
       const response = await telegramFetch(
         `/applications/${selectedJob.id}`,
         {
           method: 'POST',
-          body: JSON.stringify(applicationForm),
+          body: formData,
         }
       )
 
@@ -1108,6 +1105,7 @@ const markNotificationRead = async (notificationId: number) => {
       }
 
       setApplicationMessage('Application submitted successfully! Status: Pending Review.')
+      setApplicationCv(null)
       setShowApplicationForm(false)
     } catch (error) {
       setApplicationMessage(
@@ -1653,6 +1651,7 @@ const markNotificationRead = async (notificationId: number) => {
     <article className="job-card admin-job-form">
       <h3>{editingAdminJob ? 'Edit Draft Job' : 'Create New Job'}</h3>
 
+      <h4 className="admin-job-form-section-title">Job Information</h4>
       <label>Verified Company *</label>
       <select
         value={adminJobForm.company_id}
@@ -1758,6 +1757,7 @@ const markNotificationRead = async (notificationId: number) => {
         }
       />
 
+      <h4 className="admin-job-form-section-title">Work Details &amp; Requirements</h4>
       <label>Required Experience</label>
       <input
         value={adminJobForm.required_experience}
@@ -1910,7 +1910,7 @@ const markNotificationRead = async (notificationId: number) => {
             <h3>{job.title}</h3>
             <p className="company-name">{job.company_name}</p>
           </div>
-          <span>{(job as Job & { status?: string }).status || 'draft'}</span>
+          <span className={`admin-job-status ${(job as Job & { status?: string }).status === 'published' ? 'is-published' : 'is-draft'}`}>{(job as Job & { status?: string }).status || 'draft'}</span>
         </div>
 
         <div className="job-meta">
@@ -2198,7 +2198,7 @@ const markNotificationRead = async (notificationId: number) => {
           </div>
         </div>
 
-        {!profileEditing ? (
+        {profile.role !== 'seeker' || !profileEditing ? (
           <div className="profile-details">
             <div>
               <span>Full Name</span>
@@ -2220,13 +2220,15 @@ const markNotificationRead = async (notificationId: number) => {
               <p>{profile.location || 'Not provided'}</p>
             </div>
 
-            <button
-              type="button"
-              className="details-button"
-              onClick={() => setProfileEditing(true)}
-            >
-              Edit Profile
-            </button>
+            {profile.role === 'seeker' && (
+              <button
+                type="button"
+                className="details-button"
+                onClick={() => setProfileEditing(true)}
+              >
+                Edit Profile
+              </button>
+            )}
           </div>
         ) : (
           <form
@@ -2428,7 +2430,7 @@ const markNotificationRead = async (notificationId: number) => {
       <p><strong>Location:</strong> {selectedJob.location || 'Not specified'}</p>
       <p><strong>Posted Date:</strong> {selectedJob.created_at ? new Date(selectedJob.created_at).toLocaleDateString() : 'Not specified'}</p>
       <p><strong>Job Type:</strong> {selectedJob.work_type || 'Not specified'}</p>
-      <p><strong>Deadline:</strong> {selectedJob.deadline || 'Not specified'}</p>
+      <p><strong>Deadline:</strong> {selectedJob.deadline ? new Date(selectedJob.deadline.slice(0, 10) + 'T00:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Not specified'}</p>
       <p><strong>Gender Needed:</strong> {selectedJob.gender_needed || 'Not specified'}</p>
       <p><strong>Vacancies:</strong> {selectedJob.vacancies ?? 'Not specified'}</p>
       <p><strong>Education Qualification:</strong> {selectedJob.education || 'Not specified'}</p>
@@ -2464,12 +2466,11 @@ const markNotificationRead = async (notificationId: number) => {
 
               setProfile(data.profile)
 
-              setApplicationForm((current) => ({
-                ...current,
-                applicant_name: data.profile.name || '',
-                applicant_contact: data.profile.contact || '',
-              }))
-
+              setApplicationForm({
+                additional_portfolio_url: '',
+                cover_letter: '',
+              })
+              setApplicationCv(null)
               setShowApplicationForm(true)
             } catch (error) {
               setApplicationMessage(
@@ -2640,79 +2641,6 @@ const markNotificationRead = async (notificationId: number) => {
     <form onSubmit={handleApplicationSubmit}>
       <h3>Application Form</h3>
 
-      <label>Full Name *</label>
-      <input
-        required
-        value={applicationForm.applicant_name}
-        onChange={(event) =>
-          setApplicationForm({
-            ...applicationForm,
-            applicant_name: event.target.value,
-          })
-        }
-      />
-
-      <label>Phone Number *</label>
-      <input
-        required
-        type="tel"
-        value={applicationForm.applicant_contact}
-        onChange={(event) =>
-          setApplicationForm({
-            ...applicationForm,
-            applicant_contact: event.target.value,
-          })
-        }
-      />
-
-      <label>Work Experience *</label>
-      <textarea
-        required
-        value={applicationForm.experience}
-        onChange={(event) =>
-          setApplicationForm({
-            ...applicationForm,
-            experience: event.target.value,
-          })
-        }
-      />
-
-      <label>Telegram Username</label>
-      <input
-        value={applicationForm.telegram_username}
-        onChange={(event) =>
-          setApplicationForm({
-            ...applicationForm,
-            telegram_username: event.target.value,
-          })
-        }
-        placeholder="@username"
-      />
-
-      <label>Portfolio Link (Optional)</label>
-      <input
-        type="url"
-        value={applicationForm.portfolio_url}
-        onChange={(event) =>
-          setApplicationForm({
-            ...applicationForm,
-            portfolio_url: event.target.value,
-          })
-        }
-        placeholder="https://..."
-      />
-
-      <label>Additional Information (Optional)</label>
-      <textarea
-        value={applicationForm.additional_info}
-        onChange={(event) =>
-          setApplicationForm({
-            ...applicationForm,
-            additional_info: event.target.value,
-          })
-        }
-      />
-
       <label>Cover Letter *</label>
       <textarea
         required
@@ -2723,8 +2651,40 @@ const markNotificationRead = async (notificationId: number) => {
             cover_letter: event.target.value,
           })
         }
+        placeholder="Write your cover letter..."
       />
 
+      <label>CV / Resume (Optional - PDF, Max 5MB)</label>
+      <input
+        type="file"
+        accept=".pdf,application/pdf"
+        onChange={(event) => {
+          const file = event.target.files?.[0] || null
+
+          if (file && (file.type !== 'application/pdf' || file.size > 5 * 1024 * 1024)) {
+            setApplicationCv(null)
+            setApplicationMessage('Please select a PDF file up to 5MB.')
+            event.target.value = ''
+            return
+          }
+
+          setApplicationMessage('')
+          setApplicationCv(file)
+        }}
+      />
+
+      <label>Portfolio URL (Optional)</label>
+      <input
+        type="url"
+        value={applicationForm.additional_portfolio_url}
+        onChange={(event) =>
+          setApplicationForm({
+            ...applicationForm,
+            additional_portfolio_url: event.target.value,
+          })
+        }
+        placeholder="https://..."
+      />
       {applicationMessage && (
         <p role="status">{applicationMessage}</p>
       )}

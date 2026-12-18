@@ -118,7 +118,7 @@ router.get("/", telegramAuth, requireRole("seeker", "employer", "admin"), async 
 });
 
 // Update current user's profile
-router.put("/", telegramAuth, requireRole("seeker", "employer"), async (req, res) => {
+router.put("/", telegramAuth, requireRole("seeker"), async (req, res) => {
   const {
     name,
     contact,
