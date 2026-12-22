@@ -66,13 +66,11 @@ function getSeekerKeyboard() {
   const miniAppUrl = process.env.MINI_APP_URL;
 
   return {
-    keyboard: [
+    inline_keyboard: [
       [{ text: "Job Notifications", web_app: { url: `${miniAppUrl}?tab=notifications` } }],
       [{ text: "My Profile", web_app: { url: `${miniAppUrl}?tab=profile` } }],
       [{ text: "My Applications", web_app: { url: `${miniAppUrl}?tab=applications` } }]
-    ],
-    resize_keyboard: true,
-    is_persistent: true
+    ]
   };
 }
 bot.onText(/\/start/, async (msg) => {
