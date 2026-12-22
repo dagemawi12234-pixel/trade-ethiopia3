@@ -123,6 +123,10 @@ bot.onText(/\/start/, async (msg) => {
 
       await setUserCommands(chatId, "seeker");
 
+      await bot.sendMessage(chatId, " ", {
+        reply_markup: { remove_keyboard: true }
+      });
+
       return bot.sendMessage(
         chatId,
         "Welcome back to EINSRA! Choose a page below:",
