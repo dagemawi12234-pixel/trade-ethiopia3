@@ -12,6 +12,10 @@ import {
   ArrowUpRight,
   SlidersHorizontal,
   Bookmark,
+  Users,
+  UserPlus,
+  BookmarkCheck,
+  UserCheck,
   ArrowLeft,
 } from 'lucide-react'
 import { telegramFetch } from './telegram'
@@ -1981,7 +1985,33 @@ const markNotificationRead = async (notificationId: number) => {
 
 {activeTab === 'Dashboard' && (
   <section className="jobs-section employer-inbox-section">
-    <div className="section-heading">
+    <div className="employer-dashboard-stats">
+      <article className="employer-stat-card">
+        <span className="employer-stat-icon"><Users size={19} /></span>
+        <strong>{employerInbox.length}</strong>
+        <span>Applicants</span>
+      </article>
+
+      <article className="employer-stat-card">
+        <span className="employer-stat-icon"><UserPlus size={19} /></span>
+        <strong>{employerInbox.filter((item) => !item.seen_at).length}</strong>
+        <span>New</span>
+      </article>
+
+      <article className="employer-stat-card">
+        <span className="employer-stat-icon"><BookmarkCheck size={19} /></span>
+        <strong>{employerInbox.filter((item) => item.status === 'shortlisted').length}</strong>
+        <span>Shortlisted</span>
+      </article>
+
+      <article className="employer-stat-card">
+        <span className="employer-stat-icon"><UserCheck size={19} /></span>
+        <strong>{employerInbox.filter((item) => item.status === 'hired').length}</strong>
+        <span>Hired</span>
+      </article>
+    </div>
+
+    <div className="section-heading employer-inbox-heading">
       <div>
         <h2>Applicant Inbox</h2>
         <p>All applications for your jobs</p>
@@ -2010,28 +2040,31 @@ const markNotificationRead = async (notificationId: number) => {
     {!employerInboxLoading &&
       employerInbox.map((application) => (
         <article
-  className="job-card"
-  key={application.application_id}
-  onClick={() => openEmployerApplication(application)}
-  style={{ cursor: 'pointer' }}
->
-          <div className="job-card-header">
-            <div>
-              <h3>{application.applicant_name || 'Unknown Applicant'}</h3>
-              <p className="company-name">{application.job_title}</p>
-            </div>
-
-            <span>
-              {application.seen_at ? 'Seen' : 'New'}
-            </span>
+          className="job-card employer-applicant-row"
+          key={application.application_id}
+          onClick={() => openEmployerApplication(application)}
+          style={{ cursor: 'pointer' }}
+        >
+          <div className="employer-applicant-identity">
+            <h3>{application.applicant_name || 'Unknown Applicant'}</h3>
+            <p className="company-name">{application.job_title}</p>
           </div>
 
-          <div className="job-meta">
-            <span>
-              {new Date(application.created_at).toLocaleString()}
-            </span>
-            <span>{application.status}</span>
-          </div>
+          <span className={`employer-application-status status-${application.status}`}>
+            {application.status}
+          </span>
+
+          <span className={`employer-seen-status ${application.seen_at ? 'is-seen' : 'is-new'}`}>
+            {application.seen_at ? 'Seen' : 'New'}
+          </span>
+
+          <span className="employer-applicant-date">
+            {new Date(application.created_at).toLocaleDateString()}
+          </span>
+
+          <span className="employer-applicant-open">
+            <ArrowUpRight size={17} />
+          </span>
         </article>
       ))}
   </section>

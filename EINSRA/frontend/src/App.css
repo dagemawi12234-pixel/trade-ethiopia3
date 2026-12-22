@@ -2051,28 +2051,71 @@ button {
 }
 /* EINSRA Employer Applicant Inbox */
 .jobs-section.employer-inbox-section {
-  margin-top: 28px;
+  margin-top: 24px;
 }
 
-.employer-inbox-section > .section-heading {
+.employer-dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.employer-stat-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 17px;
+  border: 1px solid #E5EEEE;
+  border-radius: 14px;
+  background: #FFFFFF;
+  box-shadow: 0 3px 14px rgba(20, 60, 55, 0.045);
+}
+
+.employer-stat-icon {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #EAF8F6;
+  color: #168B82;
+}
+
+.employer-stat-card strong {
+  color: #172B2A;
+  font-size: 25px;
+  line-height: 1.2;
+  font-weight: 750;
+}
+
+.employer-stat-card > span:last-child {
+  color: #71817F;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.employer-inbox-section > .employer-inbox-heading {
   align-items: center;
-  margin-bottom: 22px;
+  margin-bottom: 16px;
 }
 
-.employer-inbox-section > .section-heading h2 {
+.employer-inbox-section > .employer-inbox-heading h2 {
   margin: 0 0 6px;
   color: #172B2A;
   font-size: 23px;
   font-weight: 750;
 }
 
-.employer-inbox-section > .section-heading p {
+.employer-inbox-section > .employer-inbox-heading p {
   margin: 0;
   color: #71817F;
   font-size: 14px;
 }
 
-.employer-inbox-section > .section-heading > span {
+.employer-inbox-section > .employer-inbox-heading > span {
   padding: 8px 13px;
   border: 1px solid #D8EFEC;
   border-radius: 30px;
@@ -2082,67 +2125,147 @@ button {
   font-weight: 700;
 }
 
-.employer-inbox-section > .job-card {
-  margin-bottom: 13px;
-  padding: 20px 22px;
+.employer-inbox-section > .employer-applicant-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) auto auto minmax(105px, auto) 20px;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 10px;
+  padding: 16px 19px;
   border: 1px solid #E5EEEE;
-  border-radius: 15px;
+  border-radius: 13px;
   background: #FFFFFF;
-  box-shadow: 0 3px 14px rgba(20, 60, 55, 0.045);
+  box-shadow: 0 3px 12px rgba(20, 60, 55, 0.035);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-.employer-inbox-section > .job-card:hover {
+.employer-inbox-section > .employer-applicant-row:hover {
   border-color: #20A99F;
-  box-shadow: 0 8px 22px rgba(32, 169, 159, 0.10);
-  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(32, 169, 159, 0.09);
+  transform: translateY(-1px);
 }
 
-.employer-inbox-section .job-card-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
+.employer-applicant-identity {
+  min-width: 0;
 }
 
-.employer-inbox-section .job-card-header h3 {
-  margin: 0 0 6px;
+.employer-applicant-identity h3 {
+  overflow: hidden;
+  margin: 0 0 5px;
   color: #172B2A;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.employer-inbox-section .job-card-header .company-name {
+.employer-applicant-identity .company-name {
+  overflow: hidden;
   margin: 0;
   color: #71817F;
-  font-size: 13px;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.employer-inbox-section .job-card-header > span {
-  flex-shrink: 0;
-  padding: 6px 11px;
+.employer-application-status,
+.employer-seen-status {
+  width: fit-content;
+  padding: 6px 9px;
   border-radius: 20px;
-  background: #EAF8F6;
-  color: #168B82;
   font-size: 11px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
-.employer-inbox-section .job-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-top: 16px;
+.employer-application-status {
+  background: #F1F5F5;
+  color: #536461;
 }
 
-.employer-inbox-section .job-meta span {
-  padding: 7px 10px;
-  border-radius: 7px;
-  background: #F5F8F8;
-  color: #657573;
+.employer-application-status.status-shortlisted {
+  background: #EAF8F6;
+  color: #168B82;
+}
+
+.employer-application-status.status-hired {
+  background: #EAF5EC;
+  color: #287A43;
+}
+
+.employer-application-status.status-rejected {
+  background: #FFF0F0;
+  color: #C04444;
+}
+
+.employer-seen-status.is-new {
+  background: #FFF6E8;
+  color: #A66A13;
+}
+
+.employer-seen-status.is-seen {
+  background: #F1F5F5;
+  color: #71817F;
+}
+
+.employer-applicant-date {
+  color: #71817F;
   font-size: 12px;
+  white-space: nowrap;
 }
 
+.employer-applicant-open {
+  display: grid;
+  place-items: center;
+  color: #20A99F;
+}
+
+@media (max-width: 760px) {
+  .employer-dashboard-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .employer-inbox-section > .employer-applicant-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .employer-applicant-date {
+    grid-column: 1 / 3;
+  }
+
+  .employer-applicant-open {
+    grid-column: 3;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 420px) {
+  .employer-stat-card {
+    padding: 14px;
+  }
+
+  .employer-stat-card strong {
+    font-size: 22px;
+  }
+
+  .employer-inbox-section > .employer-inbox-heading h2 {
+    font-size: 20px;
+  }
+
+  .employer-inbox-section > .employer-applicant-row {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .employer-application-status,
+  .employer-seen-status {
+    padding: 5px 7px;
+    font-size: 10px;
+  }
+}
 /* Employer Applicant Profile */
 .employer-applicant-details {
   margin-top: 24px;
