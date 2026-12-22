@@ -226,9 +226,6 @@ button {
   transform: translateY(-2px);
 }
 
-.job-card:hover {
-  border-color: #20A99F;
-}
 
 .job-card-top {
   display: flex;
@@ -705,13 +702,6 @@ button {
   white-space: nowrap;
 }
 
-.admin-dashboard .job-card {
-  margin-bottom: 14px;
-  padding: 20px;
-  border: 1px solid #E8EEEE;
-  border-radius: 14px;
-  box-shadow: 0 3px 12px rgba(20, 60, 55, 0.04);
-}
 
 .admin-dashboard .job-card-header {
   align-items: flex-start;
@@ -2329,41 +2319,7 @@ button {
   margin-top: 0;
 }
 
-.admin-overview-page .admin-overview-grid .job-card {
-  position: relative;
-  min-height: 132px;
-  margin: 0;
-  padding: 22px;
-  overflow: hidden;
-  border: 1px solid #E5EFED;
-  border-radius: 14px;
-  background: #FFFFFF;
-  box-shadow: 0 3px 12px rgba(20, 60, 55, 0.035);
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-}
 
-.admin-overview-page .admin-overview-grid .job-card:hover {
-  transform: translateY(-3px);
-  border-color: #A8DCD7;
-  box-shadow: 0 8px 20px rgba(20, 60, 55, 0.08);
-}
-
-.admin-overview-page .admin-overview-grid .job-card h3 {
-  margin: 0 0 18px;
-  color: #71807E;
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.admin-overview-page .admin-overview-grid .job-card p {
-  margin: 0;
-  color: #20A99F;
-  font-size: 32px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -1px;
-  font-variant-numeric: tabular-nums;
-}
 
 @media (max-width: 760px) {
   .admin-overview-page {
@@ -2438,11 +2394,6 @@ button {
 
 .admin-company-page > .job-card {
   margin: 0 0 14px;
-  padding: 22px;
-  border: 1px solid #E5EFED;
-  border-radius: 14px;
-  background: #FFFFFF;
-  box-shadow: 0 3px 12px rgba(20, 60, 55, 0.035);
 }
 
 .admin-company-page > .job-card .job-card-header {
@@ -2596,11 +2547,6 @@ button {
 
 .admin-user-page > .job-card {
   margin: 0 0 14px;
-  padding: 22px;
-  border: 1px solid #E5EFED;
-  border-radius: 14px;
-  background: #FFFFFF;
-  box-shadow: 0 3px 12px rgba(20, 60, 55, 0.035);
 }
 
 .admin-user-page > .job-card .job-card-header {
@@ -3151,11 +3097,16 @@ button {
 
 /* Admin Overview - Refined Statistic Cards */
 .admin-overview-page .admin-overview-grid .job-card {
+  position: relative;
+  min-height: 132px;
+  margin: 0;
   padding: 25px 23px 23px;
+  overflow: hidden;
   border: 1px solid #E1EEEC;
   border-radius: 18px;
   background: linear-gradient(145deg, #FFFFFF 0%, #F9FDFC 100%);
   box-shadow: 0 5px 18px rgba(20, 60, 55, 0.055);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .admin-overview-page .admin-overview-grid .job-card::before {
@@ -3175,7 +3126,7 @@ button {
 }
 
 .admin-overview-page .admin-overview-grid .job-card h3 {
-  margin-bottom: 20px;
+  margin: 0 0 20px;
   color: #647572;
   font-size: 12px;
   font-weight: 750;
@@ -3183,12 +3134,14 @@ button {
 }
 
 .admin-overview-page .admin-overview-grid .job-card p {
+  margin: 0;
   color: #168F86;
   font-size: 35px;
   font-weight: 850;
+  line-height: 1;
   letter-spacing: -1.2px;
+  font-variant-numeric: tabular-nums;
 }
-
 /* Admin Company Management - Refined Cards */
 .admin-company-page > .job-card {
   position: relative;
@@ -3274,4 +3227,28 @@ button {
 .admin-user-page > .job-card .job-card-footer button:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(20, 60, 55, 0.10);
+}
+
+/* EINSRA - Role Based Loading Screen */
+.role-loading-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.role-loading-screen img {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+}
+
+.role-loading-screen p {
+  margin: 0;
+  color: #20A99F;
+  font-size: 15px;
+  font-weight: 600;
 }

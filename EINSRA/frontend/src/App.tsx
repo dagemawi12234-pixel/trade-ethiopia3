@@ -1118,6 +1118,17 @@ const markNotificationRead = async (notificationId: number) => {
     }
   }
 
+  if (!registrationRequired && !profile) {
+    return (
+      <main className="app">
+        <div className="role-loading-screen">
+          <img src="/einsra-logo.png" alt="EINSRA Logo" />
+          {profileError ? ( <p role="alert">{profileError}</p> ) : ( <p>Loading EINSRA...</p> )}
+        </div>
+      </main>
+    )
+  }
+
   return (
     <main className="app">
       <header className="topbar">
