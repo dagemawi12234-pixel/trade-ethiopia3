@@ -3399,3 +3399,212 @@ button {
   font-size: 15px;
   font-weight: 600;
 }
+/* Admin Dashboard - Updated Overview */
+.admin-navigation {
+  margin: 20px 0;
+  padding: 22px;
+  border: 1px solid #E5EFED;
+  border-radius: 18px;
+  background: #FFFFFF;
+  box-shadow: 0 5px 20px rgba(20, 60, 55, 0.045);
+}
+
+.admin-nav-heading h1 {
+  margin: 0;
+  color: #172B2A;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.admin-nav-heading p {
+  margin: 6px 0 18px;
+  color: #778381;
+  font-size: 13px;
+}
+
+.admin-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.admin-nav-grid button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1px solid #E6EFED;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #425451;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.admin-nav-grid button:hover,
+.admin-nav-grid button.active {
+  border-color: #A8DCD7;
+  background: #EFF9F7;
+  color: #168B82;
+}
+
+.admin-overview-page {
+  margin-top: 20px;
+  padding: 22px;
+  border: 1px solid #E5EFED;
+  border-radius: 18px;
+  background: #FFFFFF;
+  box-shadow: 0 5px 20px rgba(20, 60, 55, 0.045);
+}
+
+.admin-overview-page .admin-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  padding: 24px;
+  border: 1px solid #DCEFEB;
+  border-radius: 15px;
+  background: linear-gradient(115deg, #F0FAF8 0%, #FFFFFF 100%);
+}
+
+.admin-eyebrow {
+  margin: 0 0 8px;
+  color: #168F86;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+
+.admin-welcome h2 {
+  margin: 0;
+  color: #172B2A;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.admin-welcome > div:first-child > p:last-child {
+  margin: 8px 0 0;
+  color: #71807D;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-welcome-icon {
+  display: flex;
+  flex: 0 0 54px;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  background: #DDF4F0;
+  color: #168F86;
+}
+
+.admin-overview-page .admin-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  margin: 0;
+}
+
+.admin-overview-page .admin-overview-grid .job-card {
+  position: relative;
+  min-width: 0;
+  min-height: 116px;
+  margin: 0;
+  padding: 20px 17px;
+  overflow: hidden;
+  border: 1px solid #E3EEEC;
+  border-radius: 15px;
+  background: #FFFFFF;
+  box-shadow: 0 3px 12px rgba(20, 60, 55, 0.035);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-overview-page .admin-overview-grid .job-card:hover {
+  transform: translateY(-3px);
+  border-color: #A8DCD7;
+  box-shadow: 0 8px 20px rgba(32, 169, 159, 0.09);
+}
+
+.admin-overview-page .admin-overview-grid .job-card h3 {
+  margin: 0 0 18px;
+  color: #71807D;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.admin-overview-page .admin-overview-grid .job-card p {
+  margin: 0;
+  color: #168F86;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  .admin-overview-page .admin-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-nav-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-navigation,
+  .admin-overview-page {
+    padding: 15px;
+    border-radius: 15px;
+  }
+
+  .admin-nav-grid {
+    gap: 8px;
+  }
+
+  .admin-nav-grid button {
+    min-height: 48px;
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .admin-overview-page .admin-welcome {
+    padding: 17px;
+  }
+
+  .admin-welcome h2 {
+    font-size: 19px;
+  }
+
+  .admin-welcome-icon {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .admin-overview-page .admin-overview-grid {
+    gap: 9px;
+  }
+
+  .admin-overview-page .admin-overview-grid .job-card {
+    min-height: 104px;
+    padding: 16px 13px;
+  }
+
+  .admin-overview-page .admin-overview-grid .job-card p {
+    font-size: 28px;
+  }
+}

@@ -1391,10 +1391,14 @@ const markNotificationRead = async (notificationId: number) => {
 {activeTab === 'Admin Dashboard' &&
   adminSection === 'Overview' && (
   <section className="jobs-section admin-dashboard admin-overview-page">
-    <div className="section-heading">
+    <div className="admin-welcome">
       <div>
-        <h2>Platform Overview</h2>
-        <p>Welcome to EINSRA administration</p>
+        <p className="admin-eyebrow">EINSRA ADMINISTRATION</p>
+        <h2>Welcome to your Dashboard</h2>
+        <p>Monitor your platform and manage activities from one place.</p>
+      </div>
+      <div className="admin-welcome-icon">
+        <House size={26} />
       </div>
     </div>
 
@@ -1405,28 +1409,26 @@ const markNotificationRead = async (notificationId: number) => {
       </article>
 
       <article className="job-card">
-        <h3>Job Seekers</h3>
-        <p>{adminUsers.filter((user) => user.role === 'seeker').length}</p>
-      </article>
-
-      <article className="job-card">
-        <h3>Employers</h3>
-        <p>{adminUsers.filter((user) => user.role === 'employer').length}</p>
-      </article>
-
-      <article className="job-card">
-        <h3>Administrators</h3>
-        <p>{adminUsers.filter((user) => user.role === 'admin').length}</p>
-      </article>
-
-      <article className="job-card">
         <h3>Registered Companies</h3>
         <p>{adminCompanies.length}</p>
       </article>
 
       <article className="job-card">
+        <h3>Published Jobs</h3>
+        <p>
+          {adminJobs.filter(
+            (job) => (job as Job & { status?: string }).status === 'published'
+          ).length}
+        </p>
+      </article>
+
+      <article className="job-card">
         <h3>Pending Verification</h3>
-        <p>{adminCompanies.filter((company) => company.verification_status === 'pending').length}</p>
+        <p>
+          {adminCompanies.filter(
+            (company) => company.verification_status === 'pending'
+          ).length}
+        </p>
       </article>
     </div>
   </section>
