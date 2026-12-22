@@ -123,7 +123,7 @@ bot.onText(/\/start/, async (msg) => {
 
       await setUserCommands(chatId, "seeker");
 
-      await bot.sendMessage(chatId, " ", {
+      await bot.sendMessage(chatId, "Your menu has been updated.", {
         reply_markup: { remove_keyboard: true }
       });
 
