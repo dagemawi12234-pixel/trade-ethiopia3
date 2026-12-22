@@ -20,6 +20,53 @@ function cleanText(value) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+// Get current seeker's applications
+router.get(
+  "/mine",
+  telegramAuth,
+  requireRole("seeker"),
+  async (req, res) => {
+    try {
+      const result = await pool.query(
+        `SELECT
+          a.id,
+          a.job_id,
+          a.status,
+          a.message,
+          a.applicant_name,
+          a.applicant_contact,
+          a.experience,
+          a.portfolio_url,
+          a.additional_info,
+          a.cover_letter,
+          a.created_at,
+          j.title AS job_title,
+          j.location,
+          c.name AS company_name
+         FROM applications a
+         JOIN jobs j ON j.id = a.job_id
+         JOIN companies c ON c.id = j.company_id
+         WHERE a.seeker_id = $1
+         ORDER BY a.created_at DESC`,
+        [req.user.id]
+      );
+
+      res.json({
+        status: "success",
+        count: result.rows.length,
+        applications: result.rows,
+      });
+    } catch (error) {
+      console.error("Get applications error:", error.message);
+      res.status(500).json({
+        status: "error",
+        message: "Unable to fetch applications",
+      });
+    }
+  }
+);
+
+
 
 
 // Get employer's own jobs and application counts
