@@ -1155,7 +1155,7 @@ const markNotificationRead = async (notificationId: number) => {
         </button>
       </header>
 
-{profile?.role === 'admin' && activeTab === 'Admin Dashboard' && adminSection === 'Overview' && (
+{profile?.role === 'admin' && activeTab === 'Admin Dashboard' && (
   <section className="admin-navigation">
     <div className="admin-nav-heading">
       <h1>Admin Dashboard</h1>

@@ -3401,12 +3401,12 @@ button {
 }
 /* Admin Dashboard - Updated Overview */
 .admin-navigation {
-  margin: 20px 0;
-  padding: 22px;
+  margin: 12px 0;
+  padding: 12px 14px;
   border: 1px solid #E5EFED;
-  border-radius: 18px;
+  border-radius: 14px;
   background: #FFFFFF;
-  box-shadow: 0 5px 20px rgba(20, 60, 55, 0.045);
+  box-shadow: 0 3px 12px rgba(20, 60, 55, 0.04);
 }
 
 .admin-nav-heading h1 {
@@ -3424,26 +3424,37 @@ button {
 }
 
 .admin-nav-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: 3px;
 }
 
 .admin-nav-grid button {
-  display: flex;
+  display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 12px 14px;
+  gap: 6px;
+  min-height: 38px;
+  padding: 8px 10px;
   border: 1px solid #E6EFED;
-  border-radius: 12px;
+  border-radius: 9px;
   background: #FFFFFF;
   color: #425451;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 650;
+  white-space: nowrap;
   text-align: left;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.admin-nav-grid button svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
 }
 
 .admin-nav-grid button:hover,
@@ -3560,7 +3571,7 @@ button {
   }
 
   .admin-nav-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
 }
 
@@ -3576,9 +3587,18 @@ button {
   }
 
   .admin-nav-grid button {
-    min-height: 48px;
-    padding: 10px;
-    font-size: 12px;
+    min-height: 36px;
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+
+  .admin-nav-heading h1 {
+    font-size: 18px;
+  }
+
+  .admin-nav-heading p {
+    margin: 3px 0 10px;
+    font-size: 11px;
   }
 
   .admin-overview-page .admin-welcome {
