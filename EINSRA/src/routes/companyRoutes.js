@@ -4,6 +4,35 @@ const pool = require("../config/db");
 const telegramAuth = require("../middleware/telegramAuth");
 const requireRole = require("../middleware/requireRole");
 
+// Get the authenticated employer's own company
+router.get(
+  "/mine",
+  telegramAuth,
+  requireRole("employer"),
+  async (req, res) => {
+    try {
+      const result = await pool.query(
+        `SELECT id, name, details, verification_status, created_at
+         FROM companies
+         WHERE owner_id = $1
+         ORDER BY created_at DESC
+         LIMIT 1`,
+        [req.user.id]
+      );
+
+      res.json({
+        status: "success",
+        company: result.rows[0] || null,
+      });
+    } catch (error) {
+      console.error("Get employer company error:", error.message);
+      res.status(500).json({
+        status: "error",
+        message: "Unable to fetch your company",
+      });
+    }
+  }
+);
 // Get all verified companies (public)
 router.get("/", async (req, res) => {
   try {

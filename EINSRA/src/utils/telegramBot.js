@@ -123,12 +123,38 @@ async function updateJobDetailsButton(messageId, detailsUrl) {
 
   return data.result;
 }
-module.exports = {
-  sendTelegramMessage,
-  publishJobToChannel,
-  updateJobDetailsButton,
-  editJobChannelMessage,
-};
+async function deleteTelegramChannelMessage(messageId) {
+  const botToken = process.env.TELEGRAM_BOT_TOKEN;
+  const channelId = process.env.TELEGRAM_CHANNEL_ID;
+
+  if (!botToken || !channelId) {
+    throw new Error("Telegram bot or channel configuration is missing");
+  }
+
+  if (!messageId) {
+    throw new Error("Telegram message ID is required");
+  }
+
+  const response = await fetch(
+    `https://api.telegram.org/bot${botToken}/deleteMessage`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: channelId,
+        message_id: messageId,
+      }),
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok || !data.ok) {
+    throw new Error(data.description || "Unable to delete Telegram job message");
+  }
+
+  return data.result;
+}
 async function editJobChannelMessage(messageId, job) {
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
   const channelId = process.env.TELEGRAM_CHANNEL_ID;
@@ -184,5 +210,10 @@ async function editJobChannelMessage(messageId, job) {
 
   return data.result;
 }
-
-
+module.exports = {
+  sendTelegramMessage,
+  publishJobToChannel,
+  updateJobDetailsButton,
+  editJobChannelMessage,
+  deleteTelegramChannelMessage,
+};

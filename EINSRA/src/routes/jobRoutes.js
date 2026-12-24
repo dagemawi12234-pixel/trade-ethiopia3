@@ -24,6 +24,7 @@ router.get("/", async (req, res) => {
         jobs.salary_type,
         jobs.skills,
         jobs.work_address,
+        jobs.content_sections,
         jobs.created_at,
         companies.name AS company_name
       FROM jobs

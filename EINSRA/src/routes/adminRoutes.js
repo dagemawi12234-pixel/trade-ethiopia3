@@ -2,8 +2,30 @@ const express = require("express");
 const pool = require("../config/db");
 const telegramAuth = require("../middleware/telegramAuth");
 const requireRole = require("../middleware/requireRole");
-const { publishJobToChannel, editJobChannelMessage } = require("../utils/telegramBot");
+const { publishJobToChannel, editJobChannelMessage, deleteTelegramChannelMessage } = require("../utils/telegramBot");
 
+function isValidContentSections(value) {
+  if (value === undefined || value === null) return true;
+  if (typeof value !== "object" || Array.isArray(value)) return false;
+
+  const textFields = ["responsibilities", "requirements", "benefits"];
+
+  if (textFields.some((key) => typeof value[key] !== "string")) {
+    return false;
+  }
+
+  if (!Array.isArray(value.other)) return false;
+
+  return value.other.every((section) =>
+    section &&
+    typeof section === "object" &&
+    !Array.isArray(section) &&
+    typeof section.id === "string" &&
+    typeof section.title === "string" &&
+    section.title.trim().length > 0 &&
+    typeof section.content === "string"
+  );
+}
 const router = express.Router();
 
 // All admin routes require an authenticated admin account.
@@ -375,6 +397,7 @@ vacancies,
 salary_type,
 skills,
 work_address,
+      content_sections,
     } = req.body;
 
     if (!company_id || !/^[1-9]\d*$/.test(String(company_id))) {
@@ -433,6 +456,18 @@ work_address,
       }
     }
 
+    if (!isValidContentSections(content_sections)) {
+
+      return res.status(400).json({
+
+        status: "error",
+
+        message: "Invalid job content sections",
+
+      });
+
+    }
+
     const company = await pool.query(
       `SELECT id FROM companies
        WHERE id = $1 AND verification_status = 'verified'`,
@@ -451,11 +486,11 @@ work_address,
         company_id, title, description, category, location,
         work_type, salary_optional, deadline, required_experience,
         education, qualifications, gender_needed, vacancies,
-        salary_type, skills, work_address, status
+        salary_type, skills, work_address, content_sections, status
       )
       VALUES (
         $1, $2, $3, $4, $5, $6, $7, $8, $9,
-        $10, $11, $12, $13, $14, $15, $16, 'draft'
+        $10, $11, $12, $13, $14, $15, $16, $17, 'draft'
       )
       RETURNING *`,
       [
@@ -477,6 +512,7 @@ work_address,
         salary_type?.trim() || null,
         skills?.trim() || null,
         work_address?.trim() || null,
+        JSON.stringify(content_sections || { responsibilities: "", requirements: "", benefits: "", other: [] }),
       ]
     );
 
@@ -496,7 +532,11 @@ work_address,
 
 // UPDATE an existing draft or published job
 router.patch("/jobs/:id", async (req, res) => {
-  const client = await pool.connect();
+  let client;
+  let transactionStarted = false;
+  let currentJob = null;
+  let updatedJob = null;
+  let telegramUpdateAttempted = false;
 
   try {
     const { id } = req.params;
@@ -517,6 +557,7 @@ router.patch("/jobs/:id", async (req, res) => {
       salary_type,
       skills,
       work_address,
+      content_sections,
     } = req.body;
 
     if (!/^[1-9]\d*$/.test(id)) {
@@ -540,7 +581,21 @@ router.patch("/jobs/:id", async (req, res) => {
       });
     }
 
+    if (!isValidContentSections(content_sections)) {
+
+      return res.status(400).json({
+
+        status: "error",
+
+        message: "Invalid job content sections",
+
+      });
+
+    }
+
+    client = await pool.connect();
     await client.query("BEGIN");
+    transactionStarted = true;
 
     const currentResult = await client.query(
       `SELECT jobs.*, companies.name AS company_name,
@@ -554,16 +609,18 @@ router.patch("/jobs/:id", async (req, res) => {
 
     if (currentResult.rows.length === 0) {
       await client.query("ROLLBACK");
+      transactionStarted = false;
       return res.status(404).json({
         status: "error",
         message: "Job not found",
       });
     }
 
-    const currentJob = currentResult.rows[0];
+    currentJob = currentResult.rows[0];
 
     if (!["draft", "published"].includes(currentJob.status)) {
       await client.query("ROLLBACK");
+      transactionStarted = false;
       return res.status(400).json({
         status: "error",
         message: "Only draft or published jobs can be edited",
@@ -578,6 +635,7 @@ router.patch("/jobs/:id", async (req, res) => {
 
     if (company.rows.length === 0) {
       await client.query("ROLLBACK");
+      transactionStarted = false;
       return res.status(400).json({
         status: "error",
         message: "Only verified companies can receive jobs",
@@ -589,6 +647,7 @@ router.patch("/jobs/:id", async (req, res) => {
       !currentJob.telegram_message_id
     ) {
       await client.query("ROLLBACK");
+      transactionStarted = false;
       return res.status(409).json({
         status: "error",
         message: "Published job has no Telegram message ID",
@@ -613,8 +672,9 @@ router.patch("/jobs/:id", async (req, res) => {
         salary_type = $14,
         skills = $15,
         work_address = $16,
+        content_sections = $17,
         updated_at = NOW()
-       WHERE id = $17 AND status IN ('draft', 'published')
+       WHERE id = $18 AND status IN ('draft', 'published')
        RETURNING *`,
       [
         company_id,
@@ -635,12 +695,14 @@ router.patch("/jobs/:id", async (req, res) => {
         salary_type?.trim() || null,
         skills?.trim() || null,
         work_address?.trim() || null,
+        JSON.stringify(content_sections ?? currentJob.content_sections ?? { responsibilities: "", requirements: "", benefits: "", other: [] }),
         id,
       ]
     );
 
     if (result.rows.length === 0) {
       await client.query("ROLLBACK");
+      transactionStarted = false;
       return res.status(404).json({
         status: "error",
         message: "Job not found",
@@ -655,9 +717,10 @@ router.patch("/jobs/:id", async (req, res) => {
       [id]
     );
 
-    const updatedJob = updatedJobResult.rows[0];
+    updatedJob = updatedJobResult.rows[0];
 
     if (currentJob.status === "published") {
+      telegramUpdateAttempted = true;
       await editJobChannelMessage(
         currentJob.telegram_message_id,
         updatedJob
@@ -665,6 +728,7 @@ router.patch("/jobs/:id", async (req, res) => {
     }
 
     await client.query("COMMIT");
+    transactionStarted = false;
 
     return res.json({
       status: "success",
@@ -674,22 +738,90 @@ router.patch("/jobs/:id", async (req, res) => {
       job: updatedJob,
     });
   } catch (error) {
-    await client.query("ROLLBACK").catch(() => {});
+    if (client && transactionStarted) {
+      try {
+        await client.query("ROLLBACK");
+        transactionStarted = false;
+      } catch (rollbackError) {
+        console.error("Admin update job rollback error:", rollbackError.message);
+      }
+    }
+
+    if (telegramUpdateAttempted && currentJob && updatedJob) {
+      try {
+        const stateResult = await pool.query(
+          `SELECT jobs.*, companies.name AS company_name
+           FROM jobs
+           JOIN companies ON companies.id = jobs.company_id
+           WHERE jobs.id = $1`,
+          [currentJob.id]
+        );
+
+        const storedJob = stateResult.rows[0];
+
+        const telegramFields = [
+          "id",
+          "title",
+          "company_name",
+          "location",
+          "work_type",
+          "deadline",
+        ];
+
+        const matchesOriginal = storedJob &&
+          telegramFields.every((field) =>
+            (storedJob[field] ?? null) === (currentJob[field] ?? null)
+          );
+
+        const matchesUpdated = storedJob &&
+          telegramFields.every((field) =>
+            (storedJob[field] ?? null) === (updatedJob[field] ?? null)
+          );
+
+        if (matchesUpdated) {
+          console.error(
+            "Telegram compensation skipped: database contains the updated job data."
+          );
+        } else if (matchesOriginal) {
+          await editJobChannelMessage(
+            currentJob.telegram_message_id,
+            currentJob
+          );
+          console.error("Telegram post restored to the original job data.");
+        } else {
+          console.error(
+            "Telegram compensation skipped: database state matches neither the original nor updated Telegram fields."
+          );
+        }
+      } catch (compensationError) {
+        console.error(
+          "Telegram compensation/reconciliation error:",
+          compensationError.message
+        );
+      }
+    }
+
     console.error("Admin update job error:", error.message);
     return res.status(500).json({
       status: "error",
       message: "Unable to update job",
     });
   } finally {
-    client.release();
+    if (client) {
+      client.release();
+    }
   }
 });
 // POST /jobs/:id/publish - Publish a job to the Telegram channel
 router.post("/jobs/:id/publish", async (req, res) => {
-  const client = await pool.connect();
+  let client;
+  let transactionStarted = false;
+  let telegramMessageId = null;
+  let jobId;
 
   try {
     const { id } = req.params;
+    jobId = id;
 
     if (!/^[1-9]\d*$/.test(id)) {
       return res.status(400).json({
@@ -698,7 +830,9 @@ router.post("/jobs/:id/publish", async (req, res) => {
       });
     }
 
+client = await pool.connect();
     await client.query("BEGIN");
+    transactionStarted = true;
 
     const result = await client.query(
       `SELECT
@@ -714,6 +848,7 @@ router.post("/jobs/:id/publish", async (req, res) => {
 
     if (result.rows.length === 0) {
       await client.query("ROLLBACK");
+      transactionStarted = false;
       return res.status(404).json({
         status: "error",
         message: "Job not found",
@@ -724,6 +859,7 @@ router.post("/jobs/:id/publish", async (req, res) => {
 
     if (job.status !== "draft") {
       await client.query("ROLLBACK");
+      transactionStarted = false;
       return res.status(400).json({
         status: "error",
         message: "Only draft jobs can be published",
@@ -732,22 +868,24 @@ router.post("/jobs/:id/publish", async (req, res) => {
 
     if (job.verification_status !== "verified") {
       await client.query("ROLLBACK");
+      transactionStarted = false;
       return res.status(400).json({
         status: "error",
         message: "Company must be verified before publishing",
       });
     }
 
-    const detailsUrl = `https://t.me/einsra_bot?startapp=job_${job.id}`;
+    const detailsUrl =
+      `https://t.me/einsra_bot?startapp=job_${job.id}`;
 
-    await client.query("COMMIT");
+    const telegramMessage = await publishJobToChannel(job, detailsUrl);
+    telegramMessageId = telegramMessage.message_id;
 
-    const telegramMessage = await publishJobToChannel(
-      job,
-      detailsUrl
-    );
+    if (!telegramMessageId) {
+      throw new Error("Telegram did not return a message ID");
+    }
 
-    const update = await pool.query(
+    const update = await client.query(
       `UPDATE jobs
        SET status = 'published',
            telegram_message_id = $1,
@@ -755,15 +893,15 @@ router.post("/jobs/:id/publish", async (req, res) => {
            updated_at = NOW()
        WHERE id = $2 AND status = 'draft'
        RETURNING *`,
-      [telegramMessage.message_id, id]
+      [telegramMessageId, id]
     );
 
     if (update.rows.length === 0) {
-      return res.status(409).json({
-        status: "error",
-        message: "Job was published but database status could not be updated",
-      });
+      throw new Error("Published job could not be updated in the database");
     }
+
+    await client.query("COMMIT");
+    transactionStarted = false;
 
     return res.json({
       status: "success",
@@ -771,20 +909,194 @@ router.post("/jobs/:id/publish", async (req, res) => {
       job: update.rows[0],
     });
   } catch (error) {
-    await client.query("ROLLBACK").catch(() => {});
+    let rollbackConfirmed = !transactionStarted;
+
+    if (transactionStarted && client) {
+      try {
+        await client.query("ROLLBACK");
+        rollbackConfirmed = true;
+      } catch (rollbackError) {
+        console.error("Publish rollback failed:", rollbackError.message);
+      }
+      transactionStarted = false;
+    }
+
+    if (telegramMessageId && rollbackConfirmed) {
+      try {
+        const currentJob = await pool.query(
+          "SELECT status, telegram_message_id FROM jobs WHERE id = $1",
+          [jobId]
+        );
+
+        const jobIsStillDraft =
+          currentJob.rows.length > 0 &&
+          currentJob.rows[0].status === "draft" &&
+          !currentJob.rows[0].telegram_message_id;
+
+        if (jobIsStillDraft) {
+          await deleteTelegramChannelMessage(telegramMessageId);
+        } else {
+          console.error(
+            "Telegram cleanup skipped because database publish state is not confirmed as draft."
+          );
+        }
+      } catch (cleanupError) {
+        console.error(
+          "Telegram publish compensation failed:",
+          cleanupError.message
+        );
+      }
+    }
+
     console.error("Publish job error:", error.message);
 
     return res.status(500).json({
       status: "error",
-      message: "Unable to publish job to Telegram channel",
+      message: "Publish could not be confirmed. Check the job status and Telegram channel before retrying.",
     });
   } finally {
-    client.release();
+    if (client) {
+      client.release();
+    }
   }
 });
 
 
+router.delete("/jobs/:id", async (req, res) => {
+  let client;
+  let transactionStarted = false;
+  let telegramDeleted = false;
+  let jobId;
 
+  try {
+    const { id } = req.params;
+    jobId = id;
+
+    if (!/^[1-9]\d*$/.test(id)) {
+      return res.status(400).json({
+        status: "error",
+        message: "Invalid job ID",
+      });
+    }
+
+    client = await pool.connect();
+    await client.query("BEGIN");
+    transactionStarted = true;
+
+    const result = await client.query(
+      `SELECT id, status, telegram_message_id
+       FROM jobs
+       WHERE id = $1
+       FOR UPDATE`,
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      await client.query("ROLLBACK");
+      transactionStarted = false;
+
+      return res.status(404).json({
+        status: "error",
+        message: "Job not found",
+      });
+    }
+
+    const job = result.rows[0];
+
+    const applications = await client.query(
+      `SELECT COUNT(*)::int AS total
+       FROM applications
+       WHERE job_id = $1`,
+      [id]
+    );
+
+    if (applications.rows[0].total > 0) {
+      await client.query("ROLLBACK");
+      transactionStarted = false;
+
+      return res.status(409).json({
+        status: "error",
+        message: "This job has applications and cannot be deleted",
+      });
+    }
+
+    if (job.status === "published" && !job.telegram_message_id) {
+      await client.query("ROLLBACK");
+      transactionStarted = false;
+
+      return res.status(409).json({
+        status: "error",
+        message: "Published job has no Telegram message ID; deletion was blocked",
+      });
+    }
+
+    if (job.telegram_message_id) {
+      await deleteTelegramChannelMessage(job.telegram_message_id);
+      telegramDeleted = true;
+    }
+
+    await client.query("DELETE FROM jobs WHERE id = $1", [id]);
+
+    await client.query("COMMIT");
+    transactionStarted = false;
+
+    return res.json({
+      status: "success",
+      message: "Job deleted successfully",
+      deleted_job_id: id,
+    });
+  } catch (error) {
+    let rollbackConfirmed = !transactionStarted;
+
+    if (transactionStarted && client) {
+      try {
+        await client.query("ROLLBACK");
+        rollbackConfirmed = true;
+      } catch (rollbackError) {
+        console.error("Delete rollback failed:", rollbackError.message);
+      }
+      transactionStarted = false;
+    }
+
+    if (telegramDeleted && rollbackConfirmed && client && jobId) {
+      try {
+        const currentJob = await pool.query(
+          "SELECT id, status, telegram_message_id FROM jobs WHERE id = $1",
+          [jobId]
+        );
+
+        if (currentJob.rows.length === 0) {
+          console.error(
+            "Telegram post was deleted, and the database job is also absent."
+          );
+        } else {
+          console.error(
+            "Telegram post was deleted but the database job remains:",
+            error.message
+          );
+        }
+      } catch (checkError) {
+        console.error(
+          "Unable to verify database state after Telegram deletion:",
+          checkError.message
+        );
+      }
+    }
+
+    console.error("Delete job error:", error.message);
+
+    return res.status(telegramDeleted ? 500 : 502).json({
+      status: "error",
+      message: telegramDeleted
+        ? "Delete could not be confirmed. Check the job status and Telegram channel before retrying."
+        : "Unable to delete job from Telegram. The database job was not deleted.",
+    });
+  } finally {
+    if (client) {
+      client.release();
+    }
+  }
+});
 module.exports = router;
 
 

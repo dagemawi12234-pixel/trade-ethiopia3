@@ -22,6 +22,19 @@ import { telegramFetch } from './telegram'
 import './App.css'
 
 
+type JobContentSection = {
+  id: string
+  title: string
+  content: string
+}
+
+type JobContentSections = {
+  responsibilities: string
+  requirements: string
+  benefits: string
+  other: JobContentSection[]
+}
+
 type Job = {
   id: string
   title: string
@@ -40,6 +53,7 @@ type Job = {
   salary_type?: string | null
   skills?: string | null
   work_address?: string | null
+  content_sections?: JobContentSections
   created_at?: string
 }
 
@@ -60,6 +74,13 @@ type Profile = {
   portfolio_url: string | null
 }
 
+type EmployerCompany = {
+  id: number
+  name: string
+  details: string | null
+  verification_status: 'pending' | 'verified' | 'rejected'
+  created_at: string
+}
 type AppNotification = {
   id: number
   application_id: number | null
@@ -102,8 +123,27 @@ function App() {
   const [adminJobsMessage, setAdminJobsMessage] = useState('')
   const [adminJobSaving, setAdminJobSaving] = useState(false)
   const [adminJobPublishing, setAdminJobPublishing] = useState<string | null>(null)
+  const [adminJobDeleting, setAdminJobDeleting] = useState<string | null>(null)
   const [editingAdminJob, setEditingAdminJob] = useState<string | null>(null)
-  const [adminJobForm, setAdminJobForm] = useState({
+  const [adminJobForm, setAdminJobForm] = useState<{
+  company_id: string
+  title: string
+  description: string
+  category: string
+  location: string
+  work_type: string
+  salary_optional: string
+  deadline: string
+  required_experience: string
+  education: string
+  qualifications: string
+  gender_needed: string
+  vacancies: string
+  salary_type: string
+  skills: string
+  work_address: string
+  content_sections: JobContentSections
+}>({
     company_id: '',
     title: '',
     description: '',
@@ -120,6 +160,7 @@ function App() {
     salary_type: '',
     skills: '',
     work_address: '',
+    content_sections: { responsibilities: '', requirements: '', benefits: '', other: [] },
   })
 const [adminCompanies, setAdminCompanies] = useState<AdminCompany[]>([])
 const [adminCompaniesLoading, setAdminCompaniesLoading] = useState(false)
@@ -166,6 +207,7 @@ const [registrationForm, setRegistrationForm] = useState({
   portfolio_url: '',
 })
 const [profile, setProfile] = useState<Profile | null>(null)
+const [employerCompany, setEmployerCompany] = useState<EmployerCompany | null>(null)
 const [profileLoading, setProfileLoading] = useState(false)
 const [profileError, setProfileError] = useState('')
 const [profileEditing, setProfileEditing] = useState(false)
@@ -552,6 +594,20 @@ useEffect(() => {
 
       if (!cancelled) {
         setProfile(data.profile)
+        if (data.profile.role === 'employer') {
+          const companyResponse = await telegramFetch('/companies/mine')
+          const companyData = await companyResponse.json()
+
+          if (!companyResponse.ok) {
+            throw new Error(companyData.message || 'Unable to load company')
+          }
+
+          if (!cancelled) {
+            setEmployerCompany(companyData.company || null)
+          }
+        } else {
+          setEmployerCompany(null)
+        }
 
         if (activeTab === 'Profile') {
           // Keep the Profile page open for every user role.
@@ -614,7 +670,7 @@ const handleSaveProfile = async () => {
   try {
     const response = await telegramFetch('/profile', {
       method: 'PUT',
-      body: JSON.stringify(profileForm),
+      body: JSON.stringify(profile?.role === 'admin' ? { name: profileForm.name, contact: profileForm.contact } : profileForm),
     })
 
     const data = await response.json()
@@ -776,11 +832,12 @@ const updateAdminUser = async (
   }
 }
 
-const saveAdminJob = async () => {
+const saveAdminJob = async (action: 'draft' | 'publish' = 'draft') => {
   setAdminJobSaving(true)
   setAdminJobsError('')
   setAdminJobsMessage('')
 
+  const isEditing = Boolean(editingAdminJob)
   const payload = {
     ...adminJobForm,
     company_id: Number(adminJobForm.company_id),
@@ -791,35 +848,48 @@ const saveAdminJob = async () => {
 
   try {
     const response = await telegramFetch(
-      editingAdminJob
-        ? `/admin/jobs/${editingAdminJob}`
-        : '/admin/jobs',
+      editingAdminJob ? `/admin/jobs/${editingAdminJob}` : '/admin/jobs',
       {
         method: editingAdminJob ? 'PATCH' : 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       }
     )
 
     const data = await response.json()
+    if (!response.ok) throw new Error(data.message || 'Unable to save job')
 
-    if (!response.ok) {
-      throw new Error(data.message || 'Unable to save job')
+    let actionError = ''
+    let successMessage = data.message || 'Job saved successfully'
+
+    if (!isEditing && action === 'publish') {
+      const createdJobId = data.job?.id
+
+      if (!createdJobId) {
+        actionError = 'Job was saved as a draft, but its ID was not returned. Publish it from the job list.'
+      } else {
+        const publishResponse = await telegramFetch(
+          `/admin/jobs/${createdJobId}/publish`,
+          { method: 'POST' }
+        )
+        const publishData = await publishResponse.json()
+
+        if (!publishResponse.ok) {
+          actionError = `Job was saved as a draft, but publishing failed: ${publishData.message || 'Unable to publish job'}`
+        } else {
+          successMessage = publishData.message || 'Job published to Telegram successfully'
+        }
+      }
     }
 
     const jobsResponse = await telegramFetch('/admin/jobs')
     const jobsData = await jobsResponse.json()
-
     if (!jobsResponse.ok) {
-      throw new Error(jobsData.message || 'Job saved, but list could not refresh')
+      throw new Error(jobsData.message || 'Job was saved, but the job list could not refresh')
     }
 
     setAdminJobs(jobsData.jobs || [])
-    setAdminJobsMessage(data.message || 'Job saved successfully')
     setEditingAdminJob(null)
-
     setAdminJobForm({
       company_id: '',
       title: '',
@@ -837,16 +907,20 @@ const saveAdminJob = async () => {
       salary_type: '',
       skills: '',
       work_address: '',
+      content_sections: { responsibilities: '', requirements: '', benefits: '', other: [] },
     })
+
+    if (actionError) {
+      setAdminJobsError(actionError)
+    } else {
+      setAdminJobsMessage(successMessage)
+    }
   } catch (error) {
-    setAdminJobsError(
-      error instanceof Error ? error.message : 'Unable to save job'
-    )
+    setAdminJobsError(error instanceof Error ? error.message : 'Unable to save job')
   } finally {
     setAdminJobSaving(false)
   }
 }
-
 const openEmployerApplication = async (application: any) => {
   setSelectedApplicant(application)
 
@@ -930,6 +1004,43 @@ const updateEmployerApplication = async (
   }
 }
 
+const deleteAdminJob = async (jobId: string) => {
+  const confirmed = window.confirm(
+    'Are you sure you want to delete this job? This will also remove its Telegram channel post.'
+  )
+
+  if (!confirmed) return
+
+  setAdminJobDeleting(jobId)
+  setAdminJobsError('')
+  setAdminJobsMessage('')
+
+  try {
+    const response = await telegramFetch(`/admin/jobs/${jobId}`, {
+      method: 'DELETE',
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      throw new Error(data.message || data.error || 'Unable to delete job')
+    }
+
+    const jobsResponse = await telegramFetch('/admin/jobs')
+    const jobsData = await jobsResponse.json()
+
+    if (!jobsResponse.ok) {
+      throw new Error(jobsData.message || jobsData.error || 'Job deleted, but the job list could not be refreshed')
+    }
+
+    setAdminJobs(jobsData.jobs || [])
+    setAdminJobsMessage('Job deleted successfully.')
+  } catch (error) {
+    setAdminJobsError(error instanceof Error ? error.message : 'Unable to delete job')
+  } finally {
+    setAdminJobDeleting(null)
+  }
+}
 const publishAdminJob = async (jobId: string) => {
   const confirmed = window.confirm(
     'Publish this job to the EINSRA Telegram channel?'
@@ -1368,7 +1479,7 @@ const markNotificationRead = async (notificationId: number) => {
                 )}
               </div>
 
-              <div className="job-card-footer">
+        <div className="job-card-footer">
                 <span className="category-label">
                   {job.category || 'General'}
                 </span>
@@ -1500,8 +1611,7 @@ const markNotificationRead = async (notificationId: number) => {
           <p>Contact: {company.owner_contact}</p>
         )}
 
-        {company.verification_status === 'pending' && (
-          <div className="job-card-footer">
+        {company.verification_status === 'pending' && (<div className="job-card-footer">
             <button
               type="button"
               className="details-button"
@@ -1857,48 +1967,199 @@ const markNotificationRead = async (notificationId: number) => {
         placeholder="Office address"
       />
 
-      <div className="job-card-footer">
+      <h4 className="admin-job-form-section-title">Job Content Sections</h4>
+
+      <label>Responsibilities</label>
+      <textarea
+        value={adminJobForm.content_sections.responsibilities}
+        onChange={(event) =>
+          setAdminJobForm((current) => ({
+            ...current,
+            content_sections: {
+              ...current.content_sections,
+              responsibilities: event.target.value,
+            },
+          }))
+        }
+        rows={4}
+        placeholder="Describe the main responsibilities of this role"
+      />
+
+      <label>Requirements</label>
+      <textarea
+        value={adminJobForm.content_sections.requirements}
+        onChange={(event) =>
+          setAdminJobForm((current) => ({
+            ...current,
+            content_sections: {
+              ...current.content_sections,
+              requirements: event.target.value,
+            },
+          }))
+        }
+        rows={4}
+        placeholder="Describe the requirements for applicants"
+      />
+
+      <label>Benefits</label>
+      <textarea
+        value={adminJobForm.content_sections.benefits}
+        onChange={(event) =>
+          setAdminJobForm((current) => ({
+            ...current,
+            content_sections: {
+              ...current.content_sections,
+              benefits: event.target.value,
+            },
+          }))
+        }
+        rows={4}
+        placeholder="Describe the benefits offered"
+      />
+
+      <div className="admin-job-other-sections">
+        <h4 className="admin-job-form-section-title">Other Sections</h4>
+        {adminJobForm.content_sections.other.map((section) => (
+          <div key={section.id} className="admin-job-other-section">
+            <label>Section Title</label>
+            <input
+              value={section.title}
+              onChange={(event) =>
+                setAdminJobForm((current) => ({
+                  ...current,
+                  content_sections: {
+                    ...current.content_sections,
+                    other: current.content_sections.other.map((item) =>
+                      item.id === section.id
+                        ? { ...item, title: event.target.value }
+                        : item
+                    ),
+                  },
+                }))
+              }
+              placeholder="e.g. Working Conditions"
+            />
+            <label>Section Content</label>
+            <textarea
+              value={section.content}
+              onChange={(event) =>
+                setAdminJobForm((current) => ({
+                  ...current,
+                  content_sections: {
+                    ...current.content_sections,
+                    other: current.content_sections.other.map((item) =>
+                      item.id === section.id
+                        ? { ...item, content: event.target.value }
+                        : item
+                    ),
+                  },
+                }))
+              }
+              rows={3}
+              placeholder="Enter section details"
+            />
+            <button
+              type="button"
+              className="details-button"
+              onClick={() =>
+                setAdminJobForm((current) => ({
+                  ...current,
+                  content_sections: {
+                    ...current.content_sections,
+                    other: current.content_sections.other.filter(
+                      (item) => item.id !== section.id
+                    ),
+                  },
+                }))
+              }
+            >
+              Remove Section
+            </button>
+          </div>
+        ))}
         <button
           type="button"
           className="details-button"
-          disabled={adminJobSaving}
-          onClick={saveAdminJob}
+          onClick={() =>
+            setAdminJobForm((current) => ({
+              ...current,
+              content_sections: {
+                ...current.content_sections,
+                other: [
+                  ...current.content_sections.other,
+                  {
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+                    title: '',
+                    content: '',
+                  },
+                ],
+              },
+            }))
+          }
         >
-          {adminJobSaving
-            ? 'Saving...'
-            : editingAdminJob
-              ? 'Update Draft'
-              : 'Create Draft'}
+          + Add Other Section
         </button>
-
-        {editingAdminJob && (
-          <button
-            type="button"
-            className="details-button"
-            onClick={() => {
-              setEditingAdminJob(null)
-              setAdminJobForm({
-                company_id: '',
-                title: '',
-                description: '',
-                category: '',
-                location: '',
-                work_type: '',
-                salary_optional: '',
-                deadline: '',
-                required_experience: '',
-                education: '',
-                qualifications: '',
-                gender_needed: '',
-                vacancies: '',
-                salary_type: '',
-                skills: '',
-                work_address: '',
-              })
-            }}
-          >
-            Cancel Edit
-          </button>
+      </div>
+      <div className="job-card-footer">
+        {editingAdminJob ? (
+          <>
+            <button
+              type="button"
+              className="details-button"
+              disabled={adminJobSaving}
+              onClick={() => saveAdminJob('draft')}
+            >
+              {adminJobSaving ? 'Updating...' : 'Update Job'}
+            </button>
+            <button
+              type="button"
+              className="details-button"
+              disabled={adminJobSaving}
+              onClick={() => {
+                setEditingAdminJob(null)
+                setAdminJobForm({
+                  company_id: '',
+                  title: '',
+                  description: '',
+                  category: '',
+                  location: '',
+                  work_type: '',
+                  salary_optional: '',
+                  deadline: '',
+                  required_experience: '',
+                  education: '',
+                  qualifications: '',
+                  gender_needed: '',
+                  vacancies: '',
+                  salary_type: '',
+                  skills: '',
+                  work_address: '',
+                  content_sections: { responsibilities: '', requirements: '', benefits: '', other: [] },
+                })
+              }}
+            >
+              Cancel Edit
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="details-button"
+              disabled={adminJobSaving}
+              onClick={() => saveAdminJob('publish')}
+            >
+              {adminJobSaving ? 'Processing...' : 'Add Job'}
+            </button>
+            <button
+              type="button"
+              className="details-button"
+              disabled={adminJobSaving}
+              onClick={() => saveAdminJob('draft')}
+            >
+              {adminJobSaving ? 'Saving...' : 'Save Draft'}
+            </button>
+          </>
         )}
       </div>
     </article>
@@ -1963,6 +2224,14 @@ const markNotificationRead = async (notificationId: number) => {
                 salary_type: job.salary_type || '',
                 skills: job.skills || '',
                 work_address: job.work_address || '',
+                content_sections: {
+                  responsibilities: job.content_sections?.responsibilities || '',
+                  requirements: job.content_sections?.requirements || '',
+                  benefits: job.content_sections?.benefits || '',
+                  other: Array.isArray(job.content_sections?.other)
+                    ? job.content_sections.other
+                    : [],
+                },
               })
             }}
           >
@@ -1979,6 +2248,14 @@ const markNotificationRead = async (notificationId: number) => {
               {adminJobPublishing === job.id ? 'Publishing...' : 'Publish to Telegram'}
             </button>
           )}
+          <button
+            type="button"
+            className="details-button"
+            disabled={adminJobDeleting === job.id || adminJobPublishing === job.id}
+            onClick={() => deleteAdminJob(job.id)}
+          >
+            {adminJobDeleting === job.id ? 'Deleting...' : 'Delete Job'}
+          </button>
         </div>
       </article>
     ))}
@@ -2181,218 +2458,286 @@ const markNotificationRead = async (notificationId: number) => {
 )}
 
 {activeTab === 'Profile' && (
-  <div className="profile-section">
-    {profileLoading && (
-      <p className="message">Loading profile...</p>
-    )}
+  <div className="profile-redesign">
+    {profileLoading && <p className="message">Loading profile...</p>}
+    {profileError && <p className="message error-message">{profileError}</p>}
+    {profileMessage && <p className="message">{profileMessage}</p>}
 
-    {profileError && (
-      <p className="message error-message">{profileError}</p>
-    )}
-
-    {profileMessage && (
-      <p className="message">{profileMessage}</p>
-    )}
-
-    {!profileLoading && profile && profile.role === 'seeker' && (
-      <div className="seeker-profile-overview">
-        <div className="seeker-profile-summary">
-          <div className="profile-summary-heading">
-            <div>
-              <p className="eyebrow">PROFILE STRENGTH</p>
-              <h2>Your Profile</h2>
-              <p>Keep your information complete and up to date.</p>
-            </div>
-            <strong>{profileCompletion}%</strong>
-          </div>
-          <div className="completion-progress-track">
-            <div className="completion-progress-fill" style={{ width: `${profileCompletion}%` }} />
-          </div>
-          <div className="profile-verification-row">
-            <span>Verification Status</span>
-            <strong>Not available</strong>
-          </div>
-        </div>
-
-        <div className="profile-document-grid">
-          <div className="profile-document-card">
-            <span>CV / Resume</span>
-            <strong>{profile.cv_url ? 'Uploaded' : 'Not uploaded'}</strong>
-            {profile.cv_url && (
-              <a href={profile.cv_url} target="_blank" rel="noreferrer">View CV</a>
-            )}
-          </div>
-          <div className="profile-document-card">
-            <span>Portfolio</span>
-            <strong>{profile.portfolio_url ? 'Added' : 'Not added'}</strong>
-            {profile.portfolio_url && (
-              <a href={profile.portfolio_url} target="_blank" rel="noreferrer">View Portfolio</a>
-            )}
-          </div>
-        </div>
-      </div>
-    )}
     {!profileLoading && profile && (
-      <div className="profile-card">
-        <div className="profile-header">
-          <div className="profile-avatar">
-            <UserRound size={32} />
+      <>
+        <section className={`profile-hero profile-hero-${profile.role}`}>
+          <div className="profile-hero-main">
+            <div className="profile-avatar">
+              <UserRound size={30} />
+            </div>
+            <div className="profile-hero-text">
+              <span className="profile-kicker">EINSRA ACCOUNT</span>
+              <h2>{profile.name || 'User Profile'}</h2>
+              <p>
+                {profile.role === 'seeker'
+                  ? 'Job Seeker'
+                  : profile.role === 'employer'
+                    ? 'Employer'
+                    : 'Administrator'}
+              </p>
+            </div>
           </div>
-          <div>
-            <h3>{profile.name}</h3>
-            <p>{profile.role === 'employer' ? 'Employer' : profile.role === 'admin' ? 'Administrator' : 'Job Seeker'}</p>
+          <div className="profile-account-status">
+            <span>Account status</span>
+            <strong>{profile.status || 'Active'}</strong>
           </div>
-        </div>
+        </section>
 
-        {profile.role !== 'seeker' || !profileEditing ? (
-          <div className="profile-details">
-            <div>
-              <span>Full Name</span>
-              <p>{profile.name || 'Not provided'}</p>
+        {profile.role === 'seeker' && (
+          <section className="profile-strength-card">
+            <div className="profile-strength-heading">
+              <div>
+                <span className="profile-kicker">PROFILE COMPLETION</span>
+                <h3>Your professional profile</h3>
+                <p>Complete your details to present yourself to employers.</p>
+              </div>
+              <strong>{profileCompletion}%</strong>
             </div>
-
-            <div>
-              <span>Contact</span>
-              <p>{profile.contact || 'Not provided'}</p>
+            <div className="profile-strength-track">
+              <div style={{ width: `${profileCompletion}%` }} />
             </div>
+          </section>
+        )}
 
+        <section className="profile-content-card">
+          <div className="profile-section-heading">
             <div>
-              <span>Skills</span>
-              <p>{profile.skills || 'Not provided'}</p>
+              <span className="profile-kicker">
+                {profile.role === 'employer' ? 'COMPANY ACCOUNT' : 'PERSONAL DETAILS'}
+              </span>
+              <h3>
+                {profile.role === 'employer'
+                  ? 'Company Profile'
+                  : profile.role === 'admin'
+                    ? 'Administrator Details'
+                    : 'Personal Information'}
+              </h3>
             </div>
-
-            <div>
-              <span>Location</span>
-              <p>{profile.location || 'Not provided'}</p>
-            </div>
-
-            {profile.role === 'seeker' && (
+            {profile.role !== 'employer' && !profileEditing && (
               <button
                 type="button"
-                className="details-button"
+                className="profile-edit-button"
                 onClick={() => setProfileEditing(true)}
               >
                 Edit Profile
               </button>
             )}
           </div>
-        ) : (
-          <form
-            className="profile-form"
-            onSubmit={(event) => {
-              event.preventDefault()
-              handleSaveProfile()
-            }}
-          >
-            <label>Full Name</label>
-            <input
-              value={profileForm.name}
-              onChange={(event) =>
-                setProfileForm({ ...profileForm, name: event.target.value })
-              }
-              required
-            />
 
-            <label>Contact</label>
-            <input
-              value={profileForm.contact}
-              onChange={(event) =>
-                setProfileForm({ ...profileForm, contact: event.target.value })
-              }
-            />
+          {profile.role === 'employer' || !profileEditing ? (
+            <div className="profile-information-grid">
+              <div className="profile-information-item">
+                <span>Full Name</span>
+                <strong>{profile.name || 'Not provided'}</strong>
+              </div>
+              <div className="profile-information-item">
+                <span>Contact</span>
+                <strong>{profile.contact || 'Not provided'}</strong>
+              </div>
 
-            <label>Skills</label>
-            <textarea
-              value={profileForm.skills}
-              onChange={(event) =>
-                setProfileForm({ ...profileForm, skills: event.target.value })
-              }
-            />
+              {profile.role === 'seeker' && (
+                <>
+                  <div className="profile-information-item">
+                    <span>Skills</span>
+                    <strong>{profile.skills || 'Not provided'}</strong>
+                  </div>
+                  <div className="profile-information-item">
+                    <span>Location</span>
+                    <strong>{profile.location || 'Not provided'}</strong>
+                  </div>
+                </>
+              )}
 
-            <label>Location</label>
-            <input
-              value={profileForm.location}
-              onChange={(event) =>
-                setProfileForm({ ...profileForm, location: event.target.value })
-              }
-            />
+              {profile.role === 'employer' && (
+                <>
+                  <div className="profile-information-item">
+                    <span>Company Name</span>
+                    <strong>{employerCompany?.name || 'No company registered'}</strong>
+                  </div>
+                  <div className="profile-information-item">
+                    <span>Company Details</span>
+                    <strong>{employerCompany?.details || 'Not provided'}</strong>
+                  </div>
+                  <div className="profile-information-item">
+                    <span>Verification Status</span>
+                    <strong className={`profile-verification-${employerCompany?.verification_status || 'unavailable'}`}>
+                      {employerCompany?.verification_status || 'Not available'}
+                    </strong>
+                  </div>
+                </>
+              )}
 
-            <label>Portfolio URL</label>
-            <input
-              type="url"
-              value={profileForm.portfolio_url}
-              onChange={(event) =>
-                setProfileForm({ ...profileForm, portfolio_url: event.target.value })
-              }
-              placeholder="https://your-portfolio.com"
-            />
-
-            <label>CV / Resume (PDF, max 5MB)</label>
-            <input
-              type="file"
-              accept=".pdf,application/pdf"
-              onChange={(event) => {
-                const file = event.target.files?.[0] || null
-
-                if (file && (
-                  file.type !== 'application/pdf' ||
-                  !file.name.toLowerCase().endsWith('.pdf')
-                )) {
-                  setProfileCv(null)
-                  setProfileError('Please select a PDF file.')
-                  event.target.value = ''
-                  return
-                }
-
-                if (file && file.size > 5 * 1024 * 1024) {
-                  setProfileCv(null)
-                  setProfileError('CV file must be 5MB or smaller.')
-                  event.target.value = ''
-                  return
-                }
-
-                setProfileCv(file)
-                setProfileError('')
-              }}
-            />
-            <small>
-              {profileCv
-                ? `Selected: ${profileCv.name}`
-                : profile.cv_url
-                  ? 'A CV is already uploaded. Select a new PDF to replace it.'
-                  : 'No CV uploaded yet.'}
-            </small>
-
-            <div className="profile-actions">
-              <button
-                type="submit"
-                className="details-button"
-                disabled={profileSaving}
-              >
-                {profileSaving ? 'Saving...' : 'Save Changes'}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setProfileEditing(false)
-                  setProfileCv(null)
-                  setProfileError('')
-                  setProfileForm({
-                    name: profile.name || '',
-                    contact: profile.contact || '',
-                    skills: profile.skills || '',
-                    location: profile.location || '',
-                    portfolio_url: profile.portfolio_url || '',
-                  })
-                }}
-              >
-                Cancel
-              </button>
+              {profile.role === 'admin' && (
+                <div className="profile-information-item">
+                  <span>Role</span>
+                  <strong>Administrator</strong>
+                </div>
+              )}
             </div>
-          </form>
+          ) : (
+            <form
+              className="profile-redesign-form"
+              onSubmit={(event) => {
+                event.preventDefault()
+                handleSaveProfile()
+              }}
+            >
+              <label>Full Name</label>
+              <input
+                value={profileForm.name}
+                onChange={(event) =>
+                  setProfileForm({ ...profileForm, name: event.target.value })
+                }
+                required
+              />
+
+              <label>Contact</label>
+              <input
+                value={profileForm.contact}
+                onChange={(event) =>
+                  setProfileForm({ ...profileForm, contact: event.target.value })
+                }
+              />
+
+              {profile.role === 'seeker' && (
+                <>
+                  <label>Skills</label>
+                  <textarea
+                    value={profileForm.skills}
+                    onChange={(event) =>
+                      setProfileForm({ ...profileForm, skills: event.target.value })
+                    }
+                  />
+
+                  <label>Location</label>
+                  <input
+                    value={profileForm.location}
+                    onChange={(event) =>
+                      setProfileForm({ ...profileForm, location: event.target.value })
+                    }
+                  />
+
+                  <label>Portfolio URL</label>
+                  <input
+                    type="url"
+                    value={profileForm.portfolio_url}
+                    onChange={(event) =>
+                      setProfileForm({ ...profileForm, portfolio_url: event.target.value })
+                    }
+                    placeholder="https://your-portfolio.com"
+                  />
+
+                  <label>CV / Resume (PDF, max 5MB)</label>
+                  <input
+                    type="file"
+                    accept=".pdf,application/pdf"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] || null
+
+                      if (file && (
+                        file.type !== 'application/pdf' ||
+                        !file.name.toLowerCase().endsWith('.pdf')
+                      )) {
+                        setProfileCv(null)
+                        setProfileError('Please select a PDF file.')
+                        event.target.value = ''
+                        return
+                      }
+
+                      if (file && file.size > 5 * 1024 * 1024) {
+                        setProfileCv(null)
+                        setProfileError('CV file must be 5MB or smaller.')
+                        event.target.value = ''
+                        return
+                      }
+
+                      setProfileCv(file)
+                      setProfileError('')
+                    }}
+                  />
+                  <small className="profile-file-note">
+                    {profileCv
+                      ? `Selected: ${profileCv.name}`
+                      : profile.cv_url
+                        ? 'A CV is already uploaded. Select a new PDF to replace it.'
+                        : 'No CV uploaded yet.'}
+                  </small>
+                </>
+              )}
+
+              <div className="profile-form-actions">
+                <button type="submit" className="profile-edit-button" disabled={profileSaving}>
+                  {profileSaving ? 'Saving...' : 'Save Changes'}
+                </button>
+                <button
+                  type="button"
+                  className="profile-cancel-button"
+                  onClick={() => {
+                    setProfileEditing(false)
+                    setProfileCv(null)
+                    setProfileError('')
+                    setProfileForm({
+                      name: profile.name || '',
+                      contact: profile.contact || '',
+                      skills: profile.skills || '',
+                      location: profile.location || '',
+                      portfolio_url: profile.portfolio_url || '',
+                    })
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
+
+        {profile.role === 'seeker' && (
+          <section className="profile-content-card profile-resources-card">
+            <div className="profile-section-heading">
+              <div>
+                <span className="profile-kicker">CAREER RESOURCES</span>
+                <h3>Documents & Links</h3>
+              </div>
+            </div>
+            <div className="profile-resource-grid">
+              <div className="profile-resource-item">
+                <div className="profile-resource-icon">
+                  <FileText size={21} />
+                </div>
+                <div className="profile-resource-copy">
+                  <strong>CV / Resume</strong>
+                  <span>{profile.cv_url ? 'Uploaded' : 'Not uploaded'}</span>
+                </div>
+                {profile.cv_url && (
+                  <a href={profile.cv_url} target="_blank" rel="noreferrer">
+                    View <ArrowUpRight size={15} />
+                  </a>
+                )}
+              </div>
+              <div className="profile-resource-item">
+                <div className="profile-resource-icon">
+                  <ArrowUpRight size={21} />
+                </div>
+                <div className="profile-resource-copy">
+                  <strong>Portfolio</strong>
+                  <span>{profile.portfolio_url ? 'Added' : 'Not added'}</span>
+                </div>
+                {profile.portfolio_url && (
+                  <a href={profile.portfolio_url} target="_blank" rel="noreferrer">
+                    View <ArrowUpRight size={15} />
+                  </a>
+                )}
+              </div>
+            </div>
+          </section>
         )}
-      </div>
+      </>
     )}
   </div>
 )}
@@ -2463,76 +2808,118 @@ const markNotificationRead = async (notificationId: number) => {
     >
       <button
         type="button"
+        className="job-details-back"
         onClick={() => setSelectedJob(null)}
         aria-label="Close job details"
       >
         <ArrowLeft size={18} />
       </button>
 
-      <h2>{selectedJob.title}</h2>
+      <div className="job-details-content">
+        <div className="job-details-hero">
+          <span className="job-details-category">
+            {selectedJob.category || 'General'}
+          </span>
+          <h2>{selectedJob.title}</h2>
+          <p className="job-details-company">{selectedJob.company_name}</p>
+        </div>
 
-      <p><strong>Category:</strong> {selectedJob.category || 'General'}</p>
-      <p><strong>Company:</strong> {selectedJob.company_name}</p>
-      <p><strong>Location:</strong> {selectedJob.location || 'Not specified'}</p>
-      <p><strong>Posted Date:</strong> {selectedJob.created_at ? new Date(selectedJob.created_at).toLocaleDateString() : 'Not specified'}</p>
-      <p><strong>Job Type:</strong> {selectedJob.work_type || 'Not specified'}</p>
-      <p><strong>Deadline:</strong> {selectedJob.deadline ? new Date(selectedJob.deadline.slice(0, 10) + 'T00:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Not specified'}</p>
-      <p><strong>Gender Needed:</strong> {selectedJob.gender_needed || 'Not specified'}</p>
-      <p><strong>Vacancies:</strong> {selectedJob.vacancies ?? 'Not specified'}</p>
-      <p><strong>Education Qualification:</strong> {selectedJob.education || 'Not specified'}</p>
-      <p><strong>Salary Type:</strong> {selectedJob.salary_type || 'Not specified'}</p>
-      <p><strong>Salary:</strong> {selectedJob.salary_optional || 'Not specified'}</p>
-      <p><strong>Experience Level:</strong> {selectedJob.required_experience || 'Not specified'}</p>
-      <p><strong>Skills:</strong> {selectedJob.skills || 'Not specified'}</p>
-      <p><strong>Work Address:</strong> {selectedJob.work_address || 'Not specified'}</p>
+        <div className="job-details-summary">
+          <div className="job-details-info-card">
+            <span>Location</span>
+            <strong>{selectedJob.location || 'Not specified'}</strong>
+          </div>
+          <div className="job-details-info-card">
+            <span>Job Type</span>
+            <strong>{selectedJob.work_type || 'Not specified'}</strong>
+          </div>
+          <div className="job-details-info-card">
+            <span>Vacancies</span>
+            <strong>{selectedJob.vacancies ?? 'Not specified'}</strong>
+          </div>
+          <div className="job-details-info-card">
+            <span>Application Deadline</span>
+            <strong>
+              {selectedJob.deadline
+                ? new Date(selectedJob.deadline.slice(0, 10) + 'T00:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+                : 'Not specified'}
+            </strong>
+          </div>
+        </div>
 
-      <h3>Job Description</h3>
-      <p>{selectedJob.description || 'No description available.'}</p>
+        <section className="job-details-section">
+          <h3>Job Information</h3>
+          <div className="job-details-data-grid">
+            <div><span>Posted Date</span><strong>{selectedJob.created_at ? new Date(selectedJob.created_at).toLocaleDateString() : 'Not specified'}</strong></div>
+            <div><span>Gender Needed</span><strong>{selectedJob.gender_needed || 'Not specified'}</strong></div>
+            <div><span>Education Qualification</span><strong>{selectedJob.education || 'Not specified'}</strong></div>
+            <div><span>Experience Level</span><strong>{selectedJob.required_experience || 'Not specified'}</strong></div>
+            <div><span>Salary Type</span><strong>{selectedJob.salary_type || 'Not specified'}</strong></div>
+            <div><span>Salary</span><strong>{selectedJob.salary_optional || 'Not specified'}</strong></div>
+            <div><span>Skills</span><strong>{selectedJob.skills || 'Not specified'}</strong></div>
+            <div><span>Work Address</span><strong>{selectedJob.work_address || 'Not specified'}</strong></div>
+          </div>
+        </section>
 
-      <h3>Required Qualifications</h3>
-      <p>{selectedJob.qualifications || 'Not specified'}</p>
+        <section className="job-details-section">
+          <h3>Job Description</h3>
+          <div className="job-details-text">
+            {selectedJob.description || 'No description available.'}
+          </div>
+        </section>
 
-      {applicationMessage && (
-        <p role="status">{applicationMessage}</p>
-      )}
+        <section className="job-details-section">
+          <h3>Required Qualifications</h3>
+          <div className="job-details-text">
+            {selectedJob.qualifications || 'Not specified'}
+          </div>
+        </section>
 
-      {!showApplicationForm && (
-        <button
-          type="button"
-           onClick={async () => {
-            setApplicationMessage('')
+        {applicationMessage && (
+          <p className="job-details-message" role="status">
+            {applicationMessage}
+          </p>
+        )}
 
-            try {
-              const response = await telegramFetch('/profile')
-              const data = await response.json()
+        {!showApplicationForm && (
+          <button
+            type="button"
+            className="job-details-apply"
+            onClick={async () => {
+              setApplicationMessage('')
 
-              if (!response.ok) {
-                throw new Error(data.message || 'Unable to load profile')
+              try {
+                const response = await telegramFetch('/profile')
+                const data = await response.json()
+
+                if (!response.ok) {
+                  throw new Error(data.message || 'Unable to load profile')
+                }
+
+                setProfile(data.profile)
+
+                setApplicationForm({
+                  additional_portfolio_url: '',
+                  cover_letter: '',
+                })
+                setApplicationCv(null)
+                setShowApplicationForm(true)
+              } catch (error) {
+                setApplicationMessage(
+                  error instanceof Error
+                    ? error.message
+                    : 'Unable to load your profile'
+                )
               }
-
-              setProfile(data.profile)
-
-              setApplicationForm({
-                additional_portfolio_url: '',
-                cover_letter: '',
-              })
-              setApplicationCv(null)
-              setShowApplicationForm(true)
-            } catch (error) {
-              setApplicationMessage(
-                error instanceof Error
-                  ? error.message
-                  : 'Unable to load your profile'
-              )
-            }
-          }}>
-                    Apply Now
-        </button>
-      )}
+            }}
+          >
+            Apply Now
+          </button>
+        )}
+      </div>
     </div>
   </div>
 )}
-
 {showRegistrationForm && selectedJob && (
   <div
     className="registration-page"

@@ -118,7 +118,7 @@ router.get("/", telegramAuth, requireRole("seeker", "employer", "admin"), async 
 });
 
 // Update current user's profile
-router.put("/", telegramAuth, requireRole("seeker"), async (req, res) => {
+router.put("/", telegramAuth, requireRole("seeker", "admin"), async (req, res) => {
   const {
     name,
     contact,
@@ -128,6 +128,20 @@ router.put("/", telegramAuth, requireRole("seeker"), async (req, res) => {
     location,
     portfolio_url,
   } = req.body;
+  if (req.user.role === "admin") {
+    if (
+      Object.keys(req.body).some((key) => !["name", "contact"].includes(key)) ||
+      (name !== undefined &&
+        (typeof name !== "string" || !name.trim() || name.trim().length > 150)) ||
+      (contact !== undefined &&
+        (typeof contact !== "string" || contact.length > 100))
+    ) {
+      return res.status(400).json({
+        status: "error",
+        message: "Admins can only update name and contact",
+      });
+    }
+  }
 
   if (
     (name !== undefined &&
@@ -154,25 +168,36 @@ router.put("/", telegramAuth, requireRole("seeker"), async (req, res) => {
     const client = await pool.connect();
 
     try {
-      await client.query("BEGIN");
-
       await client.query(
-        `UPDATE users
-         SET name = COALESCE($1, name),
-             contact = COALESCE($2, contact),
-             age = COALESCE($3, age),
-             gender = COALESCE($4, gender),
-             updated_at = NOW()
-         WHERE id = $5`,
-        [
-          name === undefined ? null : name.trim(),
-          contact === undefined ? null : contact.trim(),
-          age ?? null,
-          gender === undefined ? null : gender.trim(),
-          req.user.id,
-        ]
+        req.user.role === "admin"
+          ? `UPDATE users
+             SET name = COALESCE($1, name),
+                 contact = COALESCE($2, contact),
+                 updated_at = NOW()
+             WHERE id = $3`
+          : `UPDATE users
+             SET name = COALESCE($1, name),
+                 contact = COALESCE($2, contact),
+                 age = COALESCE($3, age),
+                 gender = COALESCE($4, gender),
+                 updated_at = NOW()
+             WHERE id = $5`,
+        req.user.role === "admin"
+          ? [
+              name === undefined ? null : name.trim(),
+              contact === undefined ? null : contact.trim(),
+              req.user.id,
+            ]
+          : [
+              name === undefined ? null : name.trim(),
+              contact === undefined ? null : contact.trim(),
+              age ?? null,
+              gender === undefined ? null : gender.trim(),
+              req.user.id,
+            ]
       );
 
+      if (req.user.role === "seeker") {
       await client.query(
         `INSERT INTO seeker_profiles
           (user_id, skills, location, portfolio_url)
@@ -190,6 +215,7 @@ router.put("/", telegramAuth, requireRole("seeker"), async (req, res) => {
           portfolio_url ?? null,
         ]
       );
+      }
 
       await client.query("COMMIT");
 
