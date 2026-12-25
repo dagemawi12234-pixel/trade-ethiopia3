@@ -1373,10 +1373,10 @@ const markNotificationRead = async (notificationId: number) => {
         ? 'My profile'
         : 'Latest opportunities'}
 </h2>
-            <p>Jobs selected for your next move</p>
+            <p>{activeTab === 'Applications' ? 'Track the progress of your job applications' : 'Jobs selected for your next move'}</p>
           </div>
           <span className="job-count">
-  {visibleJobs.length} {visibleJobs.length === 1 ? "job" : "jobs"}
+  {activeTab === 'Applications' ? applications.length : visibleJobs.length} {activeTab === 'Applications' ? (applications.length === 1 ? "application" : "applications") : (visibleJobs.length === 1 ? "job" : "jobs")}
 </span>
         </div>
 
@@ -1423,7 +1423,7 @@ const markNotificationRead = async (notificationId: number) => {
         <p className="company-name">{application.company_name}</p>
         <div className="job-meta">
           <span>{application.location}</span>
-          <span>Status: {application.status}</span>
+          <span className={`application-status status-${application.status}`}>Status: {application.status}</span>
         </div>
       </article>
     ))}
@@ -2518,7 +2518,7 @@ const markNotificationRead = async (notificationId: number) => {
                     : 'Personal Information'}
               </h3>
             </div>
-            {profile.role !== 'employer' && !profileEditing && (
+            {profile.role === 'seeker' && !profileEditing && (
               <button
                 type="button"
                 className="profile-edit-button"

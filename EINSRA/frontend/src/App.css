@@ -424,39 +424,6 @@ button {
     padding: 15px;
   }
 }
-.job-modal-overlay {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  background: #ffffff;
-  display: block;
-  overflow-y: auto;
-  padding: 24px;
-  padding-bottom: 40px;
-  z-index: 1000;
-}
-
-.job-modal {
-  width: 100%;
-  max-width: 720px;
-  min-height: 100%;
-  margin: 0 auto;
-  overflow: visible;
-  background: #fff;
-  color: #222;
-  border-radius: 0;
-  padding: 8px 0 32px;
-  box-shadow: none;
-}
-
-.job-modal h2 {
-  margin: 20px 0 8px;
-}
-
-.job-modal p {
-  margin: 12px 0;
-}
 
 /* EINSRA Role-Based Profile Redesign */
 .profile-redesign {
@@ -499,13 +466,6 @@ button {
   border-radius: 16px;
 }
 
-.profile-hero-employer .profile-avatar {
-  background: #244b57;
-}
-
-.profile-hero-admin .profile-avatar {
-  background: #344b66;
-}
 
 .profile-hero-text {
   min-width: 0;
@@ -970,96 +930,102 @@ button {
 }
 
 /* EINSRA Admin Dashboard Pages */
-
 .admin-navigation {
-  margin: 24px 0;
+  margin: 20px 0 24px;
   padding: 22px;
+  border: 1px solid #E5EFED;
+  border-radius: 18px;
   background: #FFFFFF;
-  border: 1px solid #E8EEEE;
-  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(20, 60, 55, 0.045);
 }
 
 .admin-nav-heading h1 {
   margin: 0;
-  font-size: 25px;
+  color: #173B38;
+  font-size: 23px;
   font-weight: 800;
-  color: #08060D;
+  letter-spacing: -0.5px;
 }
 
 .admin-nav-heading p {
-  margin: 7px 0 20px;
-  color: #777777;
-  font-size: 14px;
+  margin: 6px 0 20px;
+  color: #81918F;
+  font-size: 13px;
 }
 
 .admin-nav-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
 .admin-nav-grid button {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 10px;
+  min-width: 0;
   min-height: 48px;
-  padding: 12px;
-  border: 1px solid #E6EEEE;
-  border-radius: 10px;
-  background: #FFFFFF;
-  color: #333333;
+  padding: 12px 14px;
+  border: 1px solid #E5EFED;
+  border-radius: 11px;
+  background: #FAFCFB;
+  color: #425451;
   font-size: 13px;
   font-weight: 650;
+  white-space: normal;
   text-align: left;
   cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
+.admin-nav-grid button svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  color: #168B82;
+}
+
+.admin-nav-grid button:hover,
 .admin-nav-grid button.active {
-  border-color: #20A99F;
+  border-color: #A8DCD7;
   background: #EAF8F6;
   color: #168B82;
 }
 
-.admin-overview-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 20px;
-}
-
-.admin-overview-grid .job-card {
-  min-height: 105px;
-  padding: 18px;
-  border: 1px solid #E8EEEE;
-  border-radius: 14px;
-  background: #FFFFFF;
-}
-
-.admin-overview-grid .job-card h3 {
-  margin: 0 0 12px;
-  color: #777777;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.admin-overview-grid .job-card p {
-  margin: 0;
-  color: #20A99F;
-  font-size: 27px;
-  font-weight: 800;
+@media (max-width: 900px) {
+  .admin-nav-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 480px) {
   .admin-navigation {
-    padding: 16px;
+    padding: 15px;
+    border-radius: 15px;
   }
 
-  .admin-nav-grid,
-  .admin-overview-grid {
-    grid-template-columns: 1fr;
+  .admin-nav-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .admin-nav-grid button {
+    min-height: 44px;
+    padding: 10px;
+    gap: 7px;
+    font-size: 11px;
+  }
+
+  .admin-nav-heading h1 {
+    font-size: 18px;
+  }
+
+  .admin-nav-heading p {
+    margin: 3px 0 10px;
+    font-size: 11px;
   }
 }
-
 .admin-page-back {
   display: inline-flex;
   align-items: center;
@@ -1406,56 +1372,6 @@ button {
   line-height: 1.5;
 }
 
-/* Job details page */
-.job-modal-overlay {
-  background: rgba(14, 35, 34, 0.55) !important;
-  backdrop-filter: blur(5px);
-  padding: 16px !important;
-}
-
-.job-modal {
-  box-sizing: border-box;
-  max-width: 680px !important;
-  min-height: auto !important;
-  margin: 12px auto !important;
-  padding: 26px !important;
-  border: 1px solid #E4ECEA;
-  border-radius: 22px;
-  background: #FFFFFF;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.16);
-}
-
-.job-modal h2 {
-  color: #173C3A;
-  font-size: 27px;
-  line-height: 1.25;
-  font-weight: 800;
-}
-
-.job-modal h3 {
-  margin-top: 25px;
-  padding-bottom: 9px;
-  border-bottom: 1px solid #E8F0EF;
-  color: #168B82;
-  font-size: 17px;
-}
-
-.job-modal p {
-  color: #526361;
-  font-size: 14px;
-  line-height: 1.65;
-}
-
-.job-modal > button:last-child {
-  min-height: 50px;
-  padding: 13px 24px;
-  border: 0;
-  border-radius: 12px;
-  background: #20A99F;
-  color: #FFFFFF;
-  font-size: 15px;
-  font-weight: 800;
-}
 
 @media (max-width: 600px) {
   .registration-page,
@@ -1470,15 +1386,6 @@ button {
     border-radius: 16px;
   }
 
-  .job-modal-overlay {
-    padding: 8px !important;
-  }
-
-  .job-modal {
-    margin: 5px auto !important;
-    padding: 20px 17px !important;
-    border-radius: 17px;
-  }
 }
 
 /* EINSRA Registration UI refinements - registration page only */
@@ -1586,10 +1493,6 @@ button {
 }
 
 @media (max-width: 600px) {
-  .registration-page {
-    padding-left: 16px !important;
-    padding-right: 16px !important;
-  }
 
   .registration-page form {
     padding: 21px 17px;
@@ -1598,156 +1501,6 @@ button {
 
   .registration-page form input[type="file"] {
     padding: 12px;
-  }
-}
-
-/* EINSRA View Details - Full Screen UI */
-.job-modal-overlay {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 999 !important;
-  display: flex !important;
-  align-items: stretch !important;
-  justify-content: center !important;
-  padding: 0 !important;
-  background: #F5F9F8 !important;
-  backdrop-filter: none !important;
-  overflow: hidden !important;
-}
-
-.job-modal {
-  position: relative !important;
-  box-sizing: border-box !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  height: 100vh !important;
-  height: 100dvh !important;
-  min-height: 100% !important;
-  margin: 0 !important;
-  padding: max(76px, env(safe-area-inset-top) + 64px) 24px calc(110px + env(safe-area-inset-bottom)) !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: #FFFFFF !important;
-  box-shadow: none !important;
-  overflow-y: auto !important;
-  overscroll-behavior: contain;
-}
-
-.job-modal > button:first-child {
-  position: absolute !important;
-  top: max(16px, env(safe-area-inset-top)) !important;
-  left: 22px !important;
-  width: 42px !important;
-  height: 42px !important;
-  padding: 0 !important;
-  border: 1px solid #E3EEEC !important;
-  border-radius: 12px !important;
-  background: #F5FAF9 !important;
-  color: #173C3A !important;
-  font-size: 20px !important;
-  cursor: pointer !important;
-}
-
-.job-modal h2 {
-  max-width: 850px;
-  margin: 8px auto 22px !important;
-  color: #173C3A !important;
-  font-size: clamp(27px, 5vw, 38px) !important;
-  line-height: 1.2 !important;
-  font-weight: 850 !important;
-  letter-spacing: -0.8px;
-}
-
-.job-modal > p:nth-of-type(-n+15) {
-  box-sizing: border-box;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 18px;
-  max-width: 850px;
-  margin: 0 auto 10px !important;
-  padding: 14px 16px !important;
-  border: 1px solid #E8F0EF;
-  border-radius: 12px;
-  background: #F8FBFA;
-  color: #405956 !important;
-  font-size: 14px !important;
-  line-height: 1.5 !important;
-}
-
-.job-modal > p:nth-of-type(-n+15) strong {
-  flex: 0 0 42%;
-  color: #173C3A;
-  font-weight: 750;
-}
-
-.job-modal h3 {
-  max-width: 850px;
-  margin: 30px auto 12px !important;
-  padding: 0 0 10px !important;
-  border-bottom: 1px solid #E5EFED !important;
-  color: #168B82 !important;
-  font-size: 19px !important;
-  font-weight: 800 !important;
-}
-
-.job-modal h3 + p {
-  max-width: 850px;
-  margin: 0 auto !important;
-  padding: 17px !important;
-  border: 1px solid #E8F0EF;
-  border-radius: 13px;
-  background: #FFFFFF;
-  color: #526361 !important;
-  font-size: 15px !important;
-  line-height: 1.8 !important;
-  white-space: pre-line;
-}
-
-.job-modal > p[role="status"] {
-  max-width: 850px;
-  margin: 18px auto !important;
-  color: #D00000 !important;
-}
-
-.job-modal > button:last-child {
-  position: static;
-  z-index: 2;
-  display: block;
-  width: 100%;
-  max-width: 850px;
-  min-height: 56px !important;
-  margin: 28px auto 0 !important;
-  border: 0 !important;
-  border-radius: 13px !important;
-  background: #20A99F !important;
-  color: #FFFFFF !important;
-  font-size: 16px !important;
-  font-weight: 800 !important;
-  box-shadow: 0 8px 22px rgba(32, 169, 159, 0.2);
-}
-
-@media (max-width: 600px) {
-  .job-modal {
-    padding: max(72px, env(safe-area-inset-top) + 60px) 16px calc(100px + env(safe-area-inset-bottom)) !important;
-  }
-
-  .job-modal > button:first-child {
-    left: 16px !important;
-  }
-
-  .job-modal h2 {
-    font-size: 27px !important;
-  }
-
-  .job-modal > p:nth-of-type(-n+15) {
-    gap: 10px;
-    padding: 12px !important;
-    font-size: 13px !important;
-  }
-
-  .job-modal > p:nth-of-type(-n+15) strong {
-    flex-basis: 40%;
   }
 }
 
@@ -1904,11 +1657,11 @@ button {
 }
 
 .dashboard-heading {
-  padding: 25px;
+  padding: 22px;
   background: #ffffff;
   border: 1px solid #e5efed;
   border-left: 4px solid #20a99f;
-  border-radius: 17px;
+  border-radius: 18px;
   box-shadow: 0 5px 18px rgba(20, 50, 47, 0.035);
 }
 
@@ -1939,7 +1692,7 @@ button {
 .seeker-stat-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 13px;
+  gap: 12px;
 }
 
 .seeker-stat-card {
@@ -1948,7 +1701,7 @@ button {
   align-items: flex-start;
   gap: 9px;
   min-width: 0;
-  padding: 19px;
+  padding: 18px;
   text-align: left;
   background: #ffffff;
   border: 1px solid #e7eeed;
@@ -2004,7 +1757,7 @@ button {
   flex-direction: column;
   gap: 16px;
   width: 100%;
-  padding: 21px;
+  padding: 20px;
   text-align: left;
   background: #ffffff;
   border: 1px solid #e7eeed;
@@ -2077,7 +1830,7 @@ button {
   }
 
   .dashboard-heading {
-    padding: 20px;
+    padding: 18px;
     border-radius: 15px;
   }
 
@@ -2086,12 +1839,12 @@ button {
   }
 
   .seeker-stat-card {
-    padding: 15px;
+    padding: 14px;
     border-radius: 14px;
   }
 
   .seeker-completion-card {
-    padding: 17px;
+    padding: 16px;
     border-radius: 14px;
   }
 }
@@ -2104,7 +1857,7 @@ button {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  margin-bottom: 28px;
+  margin-bottom: 30px;
 }
 
 .employer-stat-card {
@@ -2112,60 +1865,60 @@ button {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 7px;
-  padding: 17px;
-  border: 1px solid #E5EEEE;
-  border-radius: 14px;
+  gap: 9px;
+  padding: 18px;
+  border: 1px solid #E5EFED;
+  border-radius: 16px;
   background: #FFFFFF;
-  box-shadow: 0 3px 14px rgba(20, 60, 55, 0.045);
+  box-shadow: 0 4px 14px rgba(20, 60, 55, 0.045);
 }
 
 .employer-stat-icon {
-  width: 35px;
-  height: 35px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
-  border-radius: 10px;
+  border-radius: 11px;
   background: #EAF8F6;
   color: #168B82;
 }
 
 .employer-stat-card strong {
-  color: #172B2A;
-  font-size: 25px;
+  color: #173B38;
+  font-size: 26px;
   line-height: 1.2;
-  font-weight: 750;
+  font-weight: 800;
 }
 
 .employer-stat-card > span:last-child {
-  color: #71817F;
+  color: #81918F;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .employer-inbox-section > .employer-inbox-heading {
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .employer-inbox-section > .employer-inbox-heading h2 {
   margin: 0 0 6px;
-  color: #172B2A;
-  font-size: 23px;
-  font-weight: 750;
+  color: #173B38;
+  font-size: 21px;
+  font-weight: 800;
 }
 
 .employer-inbox-section > .employer-inbox-heading p {
   margin: 0;
-  color: #71817F;
-  font-size: 14px;
+  color: #81918F;
+  font-size: 13px;
 }
 
 .employer-inbox-section > .employer-inbox-heading > span {
-  padding: 8px 13px;
-  border: 1px solid #D8EFEC;
-  border-radius: 30px;
-  background: #EFFAF8;
+  padding: 7px 12px;
+  border: 1px solid #CDECE8;
+  border-radius: 20px;
+  background: #EAF8F6;
   color: #168B82;
   font-size: 12px;
   font-weight: 700;
@@ -2175,20 +1928,20 @@ button {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) auto auto minmax(105px, auto) 20px;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 10px;
-  padding: 16px 19px;
-  border: 1px solid #E5EEEE;
-  border-radius: 13px;
+  gap: 14px;
+  margin-bottom: 12px;
+  padding: 17px 18px;
+  border: 1px solid #E5EFED;
+  border-radius: 15px;
   background: #FFFFFF;
-  box-shadow: 0 3px 12px rgba(20, 60, 55, 0.035);
+  box-shadow: 0 4px 14px rgba(20, 60, 55, 0.04);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .employer-inbox-section > .employer-applicant-row:hover {
-  border-color: #20A99F;
-  box-shadow: 0 7px 18px rgba(32, 169, 159, 0.09);
-  transform: translateY(-1px);
+  border-color: #B8E2DD;
+  box-shadow: 0 7px 20px rgba(32, 169, 159, 0.08);
+  transform: none;
 }
 
 .employer-applicant-identity {
@@ -2198,7 +1951,7 @@ button {
 .employer-applicant-identity h3 {
   overflow: hidden;
   margin: 0 0 5px;
-  color: #172B2A;
+  color: #173B38;
   font-size: 14px;
   font-weight: 750;
   text-overflow: ellipsis;
@@ -2208,7 +1961,7 @@ button {
 .employer-applicant-identity .company-name {
   overflow: hidden;
   margin: 0;
-  color: #71817F;
+  color: #81918F;
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2263,7 +2016,7 @@ button {
 .employer-applicant-open {
   display: grid;
   place-items: center;
-  color: #20A99F;
+  color: #168B82;
 }
 
 @media (max-width: 760px) {
@@ -2285,6 +2038,18 @@ button {
   .employer-applicant-open {
     grid-column: 3;
     grid-row: 2;
+  }
+}
+
+@media (max-width: 480px) {
+  .employer-inbox-section .employer-stat-card {
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .employer-inbox-section > .employer-applicant-row {
+    padding: 14px;
+    border-radius: 14px;
   }
 }
 
@@ -2478,12 +2243,12 @@ button {
 
 /* EINSRA Admin Overview - Dedicated UI */
 .admin-overview-page {
-  margin-top: 24px;
-  padding: 28px;
-  border: 1px solid #E8EEEE;
+  margin-top: 0;
+  padding: 22px;
+  border: 1px solid #E5EFED;
   border-radius: 18px;
   background: #FFFFFF;
-  box-shadow: 0 8px 28px rgba(20, 60, 55, 0.05);
+  box-shadow: 0 5px 20px rgba(20, 60, 55, 0.045);
 }
 
 .admin-overview-page .section-heading {
@@ -2506,45 +2271,147 @@ button {
   font-size: 14px;
 }
 
-.admin-overview-page .admin-overview-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.admin-overview-page .admin-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 16px;
-  margin-top: 0;
+  margin-bottom: 20px;
+  padding: 25px;
+  border: 1px solid #DCEFEB;
+  border-radius: 15px;
+  background: #F0FAF8;
 }
 
+.admin-eyebrow {
+  margin: 0 0 8px;
+  color: #168F86;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
 
+.admin-welcome h2 {
+  margin: 0;
+  color: #172B2A;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
 
-@media (max-width: 760px) {
-  .admin-overview-page {
-    padding: 20px;
-  }
+.admin-welcome > div:first-child > p:last-child {
+  margin: 8px 0 0;
+  color: #71807D;
+  font-size: 13px;
+  line-height: 1.5;
+}
 
+.admin-welcome-icon {
+  display: flex;
+  flex: 0 0 54px;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  background: #DDF4F0;
+  color: #168F86;
+}
+
+.admin-overview-page .admin-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.admin-overview-page .admin-overview-grid .job-card {
+  position: relative;
+  min-width: 0;
+  min-height: 120px;
+  margin: 0;
+  padding: 21px 18px;
+  overflow: hidden;
+  border: 1px solid #E3EEEC;
+  border-radius: 15px;
+  background: #FFFFFF;
+  box-shadow: 0 3px 12px rgba(20, 60, 55, 0.04);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-overview-page .admin-overview-grid .job-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #20A99F, #8AD8D0);
+}
+
+.admin-overview-page .admin-overview-grid .job-card:hover {
+  transform: translateY(-4px);
+  border-color: #A8DCD7;
+  box-shadow: 0 11px 26px rgba(32, 169, 159, 0.12);
+}
+
+.admin-overview-page .admin-overview-grid .job-card h3 {
+  margin: 0 0 20px;
+  color: #647572;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.45px;
+}
+
+.admin-overview-page .admin-overview-grid .job-card p {
+  margin: 0;
+  color: #168F86;
+  font-size: 35px;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -1.2px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
   .admin-overview-page .admin-overview-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
   }
 }
 
 @media (max-width: 480px) {
   .admin-overview-page {
-    padding: 16px;
-    border-radius: 14px;
+    padding: 15px;
+    border-radius: 15px;
   }
 
-  .admin-overview-page .section-heading h2 {
-    font-size: 21px;
+  .admin-overview-page .admin-welcome {
+    padding: 17px;
+  }
+
+  .admin-welcome h2 {
+    font-size: 19px;
+  }
+
+  .admin-welcome-icon {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
   }
 
   .admin-overview-page .admin-overview-grid {
-    grid-template-columns: 1fr;
+    gap: 9px;
   }
 
   .admin-overview-page .admin-overview-grid .job-card {
-    min-height: 112px;
-    padding: 18px;
+    min-height: 104px;
+    padding: 16px 13px;
+  }
+
+  .admin-overview-page .admin-overview-grid .job-card p {
+    font-size: 28px;
   }
 }
-
 /* EINSRA Admin Company Verification */
 .admin-company-page {
   margin-top: 24px;
@@ -2586,7 +2453,31 @@ button {
 }
 
 .admin-company-page > .job-card {
+  position: relative;
+  overflow: hidden;
   margin: 0 0 14px;
+  padding: 24px;
+  border: 1px solid #E1EEEC;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #FFFFFF 0%, #FAFDFC 100%);
+  box-shadow: 0 5px 18px rgba(20, 60, 55, 0.05);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-company-page > .job-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: #20A99F;
+}
+
+.admin-company-page > .job-card:hover {
+  transform: translateY(-3px);
+  border-color: #A8DCD7;
+  box-shadow: 0 10px 24px rgba(32, 169, 159, 0.10);
 }
 
 .admin-company-page > .job-card .job-card-header {
@@ -2597,8 +2488,9 @@ button {
 .admin-company-page > .job-card .job-card-header h3 {
   margin: 0 0 6px;
   color: #172B2A;
-  font-size: 17px;
-  font-weight: 750;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
 }
 
 .admin-company-page > .job-card .company-name {
@@ -2634,8 +2526,9 @@ button {
 
 .admin-company-page > .job-card .job-meta span {
   padding: 8px 10px;
+  border: 1px solid #E6EFED;
   border-radius: 8px;
-  background: #F4F8F7;
+  background: #F5FAF9;
   color: #64716F;
   font-size: 12px;
 }
@@ -2739,7 +2632,31 @@ button {
 }
 
 .admin-user-page > .job-card {
+  position: relative;
+  overflow: hidden;
   margin: 0 0 14px;
+  padding: 24px;
+  border: 1px solid #E1EEEC;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #FFFFFF 0%, #FAFDFC 100%);
+  box-shadow: 0 5px 18px rgba(20, 60, 55, 0.05);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-user-page > .job-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: #20A99F;
+}
+
+.admin-user-page > .job-card:hover {
+  transform: translateY(-3px);
+  border-color: #A8DCD7;
+  box-shadow: 0 10px 24px rgba(32, 169, 159, 0.10);
 }
 
 .admin-user-page > .job-card .job-card-header {
@@ -2750,8 +2667,9 @@ button {
 .admin-user-page > .job-card .job-card-header h3 {
   margin: 0 0 6px;
   color: #172B2A;
-  font-size: 17px;
-  font-weight: 750;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
 }
 
 .admin-user-page > .job-card .company-name {
@@ -2787,8 +2705,9 @@ button {
 
 .admin-user-page > .job-card .job-meta span {
   padding: 8px 10px;
+  border: 1px solid #E6EFED;
   border-radius: 8px;
-  background: #F4F8F7;
+  background: #F5FAF9;
   color: #64716F;
   font-size: 12px;
 }
@@ -2833,6 +2752,12 @@ button {
   border-radius: 8px;
   font-size: 13px;
   font-weight: 700;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.admin-user-page > .job-card .job-card-footer button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(20, 60, 55, 0.10);
 }
 
 .admin-user-page > .job-card .job-card-footer button:disabled {
@@ -2910,14 +2835,14 @@ button {
 
 .admin-job-management-page .admin-job-form {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 18px;
+  grid-template-columns: minmax(145px, 0.32fr) minmax(0, 1fr);
+  gap: 14px 20px;
   margin: 0 0 34px;
   padding: 24px;
-  border: 1px solid #E3EEEC;
-  border-radius: 15px;
-  background: #FAFCFC;
-  box-shadow: none;
+  border: 1px solid #E3ECEA;
+  border-radius: 18px;
+  background: #FFFFFF;
+  box-shadow: 0 6px 22px rgba(20, 60, 55, 0.055);
 }
 
 .admin-job-management-page .admin-job-form h3 {
@@ -2931,11 +2856,16 @@ button {
 }
 
 .admin-job-management-page .admin-job-form > label {
-  align-self: end;
-  margin: 7px 0 -5px;
+  align-self: center;
+  margin: 0;
   color: #40514E;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
+}
+
+.admin-job-management-page .admin-job-form > label:has(+ textarea),
+.admin-job-management-page .admin-job-form > textarea {
+  grid-column: 1 / -1;
 }
 
 .admin-job-management-page .admin-job-form > input,
@@ -2955,7 +2885,7 @@ button {
 }
 
 .admin-job-management-page .admin-job-form > textarea {
-  min-height: 92px;
+  min-height: 110px;
   resize: vertical;
   line-height: 1.55;
 }
@@ -3034,8 +2964,9 @@ button {
 
 .admin-job-management-page > .job-card .job-meta span {
   padding: 8px 10px;
+  border: 1px solid #E6EFED;
   border-radius: 8px;
-  background: #F4F8F7;
+  background: #F5FAF9;
   color: #64716F;
   font-size: 12px;
 }
@@ -3080,8 +3011,22 @@ button {
   }
 
   .admin-job-management-page .admin-job-form h3,
-  .admin-job-management-page .admin-job-form .job-card-footer {
+  .admin-job-management-page .admin-job-form .job-card-footer,
+  .admin-job-management-page .admin-job-form > label,
+  .admin-job-management-page .admin-job-form > label:has(+ textarea),
+  .admin-job-management-page .admin-job-form > input,
+  .admin-job-management-page .admin-job-form > select,
+  .admin-job-management-page .admin-job-form > textarea {
     grid-column: 1;
+  }
+
+  .admin-job-management-page .admin-job-other-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .admin-job-management-page .admin-job-form .admin-job-other-sections {
+    padding: 12px;
   }
 
   .admin-job-management-page > .job-card {
@@ -3208,13 +3153,6 @@ button {
   }
 }
 
-/* Admin Job Management - Modern Card Polish */
-.admin-job-management-page .admin-job-form {
-  background: #FFFFFF;
-  border: 1px solid #E2EEEC;
-  border-radius: 18px;
-  box-shadow: 0 6px 22px rgba(20, 60, 55, 0.055);
-}
 
 .admin-job-management-page > .job-card:not(.admin-job-form) {
   position: relative;
@@ -3288,148 +3226,32 @@ button {
 }
 
 
-/* Admin Overview - Refined Statistic Cards */
-.admin-overview-page .admin-overview-grid .job-card {
-  position: relative;
-  min-height: 132px;
-  margin: 0;
-  padding: 25px 23px 23px;
-  overflow: hidden;
-  border: 1px solid #E1EEEC;
-  border-radius: 18px;
-  background: linear-gradient(145deg, #FFFFFF 0%, #F9FDFC 100%);
-  box-shadow: 0 5px 18px rgba(20, 60, 55, 0.055);
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-}
 
-.admin-overview-page .admin-overview-grid .job-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #20A99F, #8AD8D0);
-}
-
-.admin-overview-page .admin-overview-grid .job-card:hover {
-  transform: translateY(-4px);
-  border-color: #A8DCD7;
-  box-shadow: 0 11px 26px rgba(32, 169, 159, 0.12);
-}
-
-.admin-overview-page .admin-overview-grid .job-card h3 {
-  margin: 0 0 20px;
-  color: #647572;
-  font-size: 12px;
-  font-weight: 750;
-  letter-spacing: 0.45px;
-}
-
-.admin-overview-page .admin-overview-grid .job-card p {
-  margin: 0;
-  color: #168F86;
-  font-size: 35px;
-  font-weight: 850;
-  line-height: 1;
-  letter-spacing: -1.2px;
-  font-variant-numeric: tabular-nums;
-}
-/* Admin Company Management - Refined Cards */
-.admin-company-page > .job-card {
-  position: relative;
-  overflow: hidden;
-  padding: 24px;
-  border: 1px solid #E1EEEC;
-  border-radius: 17px;
-  background: linear-gradient(145deg, #FFFFFF 0%, #FAFDFC 100%);
-  box-shadow: 0 5px 18px rgba(20, 60, 55, 0.05);
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.admin-company-page > .job-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 4px;
-  height: 100%;
-  background: #20A99F;
-}
-
-.admin-company-page > .job-card:hover {
-  transform: translateY(-3px);
-  border-color: #A8DCD7;
-  box-shadow: 0 10px 24px rgba(32, 169, 159, 0.10);
-}
-
-.admin-company-page > .job-card .job-card-header h3 {
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.2px;
-}
-
-.admin-company-page > .job-card .job-meta span {
-  border: 1px solid #E6EFED;
-  background: #F5FAF9;
-}
-
-/* Admin User Management - Refined Cards */
-.admin-user-page > .job-card {
-  position: relative;
-  overflow: hidden;
-  padding: 24px;
-  border: 1px solid #E1EEEC;
-  border-radius: 17px;
-  background: linear-gradient(145deg, #FFFFFF 0%, #FAFDFC 100%);
-  box-shadow: 0 5px 18px rgba(20, 60, 55, 0.05);
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.admin-user-page > .job-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 4px;
-  height: 100%;
-  background: #20A99F;
-}
-
-.admin-user-page > .job-card:hover {
-  transform: translateY(-3px);
-  border-color: #A8DCD7;
-  box-shadow: 0 10px 24px rgba(32, 169, 159, 0.10);
-}
-
-.admin-user-page > .job-card .job-card-header h3 {
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.2px;
-}
-
-.admin-user-page > .job-card .job-meta span {
-  border: 1px solid #E6EFED;
-  background: #F5FAF9;
-}
-
-.admin-user-page > .job-card .job-card-footer button {
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.admin-user-page > .job-card .job-card-footer button:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(20, 60, 55, 0.10);
-}
 
 /* EINSRA - Role Based Loading Screen */
+body:has(.role-loading-screen) {
+  overflow: hidden;
+  scrollbar-width: none;
+}
+
+body:has(.role-loading-screen)::-webkit-scrollbar {
+  display: none;
+}
+
 .role-loading-screen {
-  min-height: 100vh;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 20px;
+  overflow: hidden;
+  background: #FFFFFF;
   text-align: center;
 }
 
@@ -3437,6 +3259,7 @@ button {
   width: 82px;
   height: 82px;
   object-fit: contain;
+  animation: einsra-logo-pulse 1.8s ease-in-out infinite;
 }
 
 .role-loading-screen p {
@@ -3445,236 +3268,34 @@ button {
   font-size: 15px;
   font-weight: 600;
 }
-/* Admin Dashboard - Updated Overview */
-.admin-navigation {
-  margin: 12px 0;
-  padding: 12px 14px;
-  border: 1px solid #E5EFED;
-  border-radius: 14px;
-  background: #FFFFFF;
-  box-shadow: 0 3px 12px rgba(20, 60, 55, 0.04);
+
+.role-loading-screen p:not([role="alert"])::after {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin: 18px auto 0;
+  border: 3px solid #DDF4F1;
+  border-top-color: #20A99F;
+  border-radius: 50%;
+  animation: einsra-loading-spin 0.8s linear infinite;
 }
 
-.admin-nav-heading h1 {
-  margin: 0;
-  color: #172B2A;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
+@keyframes einsra-logo-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.78; }
 }
 
-.admin-nav-heading p {
-  margin: 6px 0 18px;
-  color: #778381;
-  font-size: 13px;
+@keyframes einsra-loading-spin {
+  to { transform: rotate(360deg); }
 }
 
-.admin-nav-grid {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  padding-bottom: 3px;
-}
-
-.admin-nav-grid button {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 8px 10px;
-  border: 1px solid #E6EFED;
-  border-radius: 9px;
-  background: #FFFFFF;
-  color: #425451;
-  font-size: 12px;
-  font-weight: 650;
-  white-space: nowrap;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.admin-nav-grid button svg {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
-}
-
-.admin-nav-grid button:hover,
-.admin-nav-grid button.active {
-  border-color: #A8DCD7;
-  background: #EFF9F7;
-  color: #168B82;
-}
-
-.admin-overview-page {
-  margin-top: 20px;
-  padding: 22px;
-  border: 1px solid #E5EFED;
-  border-radius: 18px;
-  background: #FFFFFF;
-  box-shadow: 0 5px 20px rgba(20, 60, 55, 0.045);
-}
-
-.admin-overview-page .admin-welcome {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 22px;
-  padding: 24px;
-  border: 1px solid #DCEFEB;
-  border-radius: 15px;
-  background: linear-gradient(115deg, #F0FAF8 0%, #FFFFFF 100%);
-}
-
-.admin-eyebrow {
-  margin: 0 0 8px;
-  color: #168F86;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.1px;
-}
-
-.admin-welcome h2 {
-  margin: 0;
-  color: #172B2A;
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-}
-
-.admin-welcome > div:first-child > p:last-child {
-  margin: 8px 0 0;
-  color: #71807D;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.admin-welcome-icon {
-  display: flex;
-  flex: 0 0 54px;
-  align-items: center;
-  justify-content: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 15px;
-  background: #DDF4F0;
-  color: #168F86;
-}
-
-.admin-overview-page .admin-overview-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 13px;
-  margin: 0;
-}
-
-.admin-overview-page .admin-overview-grid .job-card {
-  position: relative;
-  min-width: 0;
-  min-height: 116px;
-  margin: 0;
-  padding: 20px 17px;
-  overflow: hidden;
-  border: 1px solid #E3EEEC;
-  border-radius: 15px;
-  background: #FFFFFF;
-  box-shadow: 0 3px 12px rgba(20, 60, 55, 0.035);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.admin-overview-page .admin-overview-grid .job-card:hover {
-  transform: translateY(-3px);
-  border-color: #A8DCD7;
-  box-shadow: 0 8px 20px rgba(32, 169, 159, 0.09);
-}
-
-.admin-overview-page .admin-overview-grid .job-card h3 {
-  margin: 0 0 18px;
-  color: #71807D;
-  font-size: 12px;
-  font-weight: 650;
-  line-height: 1.4;
-}
-
-.admin-overview-page .admin-overview-grid .job-card p {
-  margin: 0;
-  color: #168F86;
-  font-size: 32px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -1px;
-  font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 900px) {
-  .admin-overview-page .admin-overview-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .admin-nav-grid {
-    gap: 6px;
+@media (prefers-reduced-motion: reduce) {
+  .role-loading-screen img,
+  .role-loading-screen p:not([role="alert"])::after {
+    animation: none;
   }
 }
-
-@media (max-width: 480px) {
-  .admin-navigation,
-  .admin-overview-page {
-    padding: 15px;
-    border-radius: 15px;
-  }
-
-  .admin-nav-grid {
-    gap: 8px;
-  }
-
-  .admin-nav-grid button {
-    min-height: 36px;
-    padding: 7px 9px;
-    font-size: 11px;
-  }
-
-  .admin-nav-heading h1 {
-    font-size: 18px;
-  }
-
-  .admin-nav-heading p {
-    margin: 3px 0 10px;
-    font-size: 11px;
-  }
-
-  .admin-overview-page .admin-welcome {
-    padding: 17px;
-  }
-
-  .admin-welcome h2 {
-    font-size: 19px;
-  }
-
-  .admin-welcome-icon {
-    flex-basis: 44px;
-    width: 44px;
-    height: 44px;
-  }
-
-  .admin-overview-page .admin-overview-grid {
-    gap: 9px;
-  }
-
-  .admin-overview-page .admin-overview-grid .job-card {
-    min-height: 104px;
-    padding: 16px 13px;
-  }
-
-  .admin-overview-page .admin-overview-grid .job-card p {
-    font-size: 28px;
-  }
-}
-
 /* EINSRA View Details - Approved Modern Design */
 .job-modal-overlay {
   background: #F4F8F7 !important;
@@ -3814,7 +3435,7 @@ button {
   font-size: 13px;
 }
 
-.job-modal > .job-details-apply {
+.job-modal .job-details-apply {
   position: static !important;
   display: block;
   width: 100%;
@@ -3832,7 +3453,7 @@ button {
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.job-modal > .job-details-apply:hover {
+.job-modal .job-details-apply:hover {
   background: #168F87 !important;
   transform: translateY(-1px);
 }
@@ -3882,31 +3503,6 @@ button {
   }
 }
 
-/* Admin Job Management - Form Layout Refinement */
-.admin-job-management-page .admin-job-form {
-  grid-template-columns: minmax(145px, 0.32fr) minmax(0, 1fr);
-  gap: 14px 20px;
-  background: #FFFFFF;
-  border-color: #E3ECEA;
-  box-shadow: 0 6px 22px rgba(20, 60, 55, 0.055);
-}
-
-.admin-job-management-page .admin-job-form > label {
-  align-self: center;
-  margin: 0;
-  color: #40514E;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.admin-job-management-page .admin-job-form > label:has(+ textarea),
-.admin-job-management-page .admin-job-form > textarea {
-  grid-column: 1 / -1;
-}
-
-.admin-job-management-page .admin-job-form > textarea {
-  min-height: 110px;
-}
 
 .admin-job-management-page .admin-job-form .admin-job-other-sections {
   grid-column: 1 / -1;
@@ -3948,26 +3544,135 @@ button {
   margin-top: 0;
 }
 
-@media (max-width: 650px) {
-  .admin-job-management-page .admin-job-form {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 9px;
-  }
 
-  .admin-job-management-page .admin-job-form > label,
-  .admin-job-management-page .admin-job-form > label:has(+ textarea),
-  .admin-job-management-page .admin-job-form > input,
-  .admin-job-management-page .admin-job-form > select,
-  .admin-job-management-page .admin-job-form > textarea {
-    grid-column: 1;
-  }
 
-  .admin-job-management-page .admin-job-other-section {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
+/* Seeker My Applications - Design */
+.jobs-section:has(.application-list) {
+  margin-top: 24px;
+}
 
-  .admin-job-management-page .admin-job-form .admin-job-other-sections {
-    padding: 12px;
+.jobs-section:has(.application-list) .section-heading {
+  margin-bottom: 22px;
+  align-items: center;
+}
+
+.jobs-section:has(.application-list) .section-heading h2 {
+  color: #173B38;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.jobs-section:has(.application-list) .section-heading p {
+  margin-top: 5px;
+  color: #81918F;
+  font-size: 13px;
+}
+
+.jobs-section:has(.application-list) .job-count {
+  padding: 7px 12px;
+  border: 1px solid #CDECE8;
+  border-radius: 20px;
+  background: #EAF8F6;
+  color: #168B82;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.jobs-section:has(.application-list) .application-list {
+  display: grid;
+  gap: 14px;
+}
+
+.jobs-section:has(.application-list) .application-list .job-card {
+  margin: 0;
+  padding: 19px;
+  border: 1px solid #E5EFED;
+  border-radius: 16px;
+  background: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(20, 60, 55, 0.045);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.jobs-section:has(.application-list) .application-list .job-card:hover {
+  border-color: #B8E2DD;
+  box-shadow: 0 7px 20px rgba(32, 169, 159, 0.08);
+  transform: none;
+}
+
+.jobs-section:has(.application-list) .application-list .job-card h3 {
+  margin: 0 0 7px;
+  color: #173B38;
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.45;
+}
+
+.jobs-section:has(.application-list) .application-list .company-name {
+  margin: 0 0 15px;
+  color: #788784;
+  font-size: 13px;
+}
+
+.jobs-section:has(.application-list) .application-list .job-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding-top: 13px;
+  border-top: 1px solid #EEF3F2;
+}
+
+.jobs-section:has(.application-list) .application-list .job-meta span {
+  padding: 7px 10px;
+  border: 1px solid #E8EFED;
+  border-radius: 8px;
+  background: #F6F9F8;
+  color: #687875;
+  font-size: 12px;
+}
+
+.jobs-section:has(.application-list) .application-list .application-status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 7px 11px;
+  border: 1px solid #CDECE8;
+  border-radius: 20px;
+  background: #EAF8F6;
+  color: #168B82;
+  font-size: 12px;
+  font-weight: 750;
+  text-transform: capitalize;
+}
+
+.jobs-section:has(.application-list) .application-status.status-applied {
+  border-color: #CDECE8;
+  background: #EAF8F6;
+  color: #168B82;
+}
+
+.jobs-section:has(.application-list) .application-status.status-shortlisted {
+  border-color: #C9DDF7;
+  background: #EEF5FF;
+  color: #3266A8;
+}
+
+.jobs-section:has(.application-list) .application-status.status-hired {
+  border-color: #CDE9D4;
+  background: #EDF8EF;
+  color: #287A43;
+}
+
+.jobs-section:has(.application-list) .application-status.status-rejected {
+  border-color: #F2D4D4;
+  background: #FFF1F1;
+  color: #C04444;
+}
+
+@media (max-width: 480px) {
+  .jobs-section:has(.application-list) .application-list .job-card {
+    padding: 16px;
+    border-radius: 14px;
   }
 }
